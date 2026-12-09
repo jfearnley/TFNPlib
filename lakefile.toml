@@ -1,0 +1,20 @@
+name = "tfnplib"
+version = "0.1.0"
+defaultTargets = ["TFNP"]
+# TFNPlib uses legacy Lean files with Mathlib's module-system libraries.
+allowNonModules = true
+
+[[require]]
+name = "ptime"
+git = "https://github.com/jfearnley/PTime"
+rev = "v0.1.0"
+
+[[lean_lib]]
+name = "TFNP"
+
+[[lean_lib]]
+name = "TFNPStaged"
+roots = ["TFNPStaged.ContinuousLocalOpt", "TFNPStaged.LinearFixpoint", "TFNPStaged.Constraints"]
+srcDir = ".lake/ptime-stages"
+needs = ["TFNPStaged:ptimeStageSources"]
+defaultFacets = ["ptimeCertificates"]

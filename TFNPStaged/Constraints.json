@@ -1,0 +1,4 @@
+{
+  "sourceModule": "TFNP.Reductions.LinearFixpointToEndOfLine.Constraints.Definitions",
+  "function": "TFNP.RationalCircuit.computeConstraints"
+}
