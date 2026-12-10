@@ -1,5 +1,5 @@
 import TFNP.Reductions.UniqueForwardEOPLPlusOneToUniqueEndOfPotentialLine.PebbleLine
-import TFNP.Reductions.LinearFixpointToEndOfLine.GridWireProgram
+import TFNP.Data.BitSlots
 
 /-! # Fixed-width vertices for the pebbling line
 
