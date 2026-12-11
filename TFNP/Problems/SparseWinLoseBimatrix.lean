@@ -42,4 +42,33 @@ abbrev Answer := BimatrixNash.Answer
 def problem (accuracy : Nat → Rat) : Problem :=
   BimatrixNash.problemFor (WellFormed accuracy)
 
+private theorem matrixCheck_entry (matrix : PayoffMatrix) (columns a b : Nat)
+    (checked : matrixCheck matrix columns = true) :
+    matrix.entry a b = Rational.zero ∨ matrix.entry a b = Rational.one := by
+  cases rowEq : matrix[a]? with
+  | none => simp [PayoffMatrix.entry, rowEq]
+  | some row =>
+    cases entryEq : row[b]? with
+    | none => simp [PayoffMatrix.entry, rowEq, entryEq]
+    | some q =>
+      have rows := (Bool.and_eq_true_iff.mp checked).1
+      have rowChecked := List.all_eq_true.mp rows row (List.mem_of_getElem? rowEq)
+      have valueChecked := List.all_eq_true.mp (Bool.and_eq_true_iff.mp rowChecked).1 q
+        (List.mem_of_getElem? entryEq)
+      simpa only [PayoffMatrix.entry, rowEq, entryEq, Option.getD_some, Bool.or_eq_true,
+        beq_iff_eq] using valueChecked
+
+/-- The sparse win–lose check entails the entrywise payoff bounds used
+by the Nash-to-well-supported conversion. -/
+theorem payoffMatrices_unit (g : Game) (e : Edge) (two : g.actions.length = 2)
+    (edges : g.edges = [e]) (sparse : isSparseWinLose g = true) :
+    (∀ a b, InUnit (e.leftPayoff.entry a b).toRat) ∧
+      (∀ a b, InUnit (e.rightPayoff.entry a b).toRat) := by
+  obtain ⟨row, column, actions⟩ := List.length_eq_two.mp two
+  simp only [isSparseWinLose, actions, edges, Bool.and_eq_true] at sparse
+  have unit {q : Rational} (value : q = Rational.zero ∨ q = Rational.one) : InUnit q.toRat := by
+    rcases value with rfl | rfl <;> simp [InUnit]
+  exact ⟨fun a b => unit (matrixCheck_entry _ _ a b sparse.1.2),
+    fun a b => unit (matrixCheck_entry _ _ a b sparse.2)⟩
+
 end TFNP.SparseWinLoseBimatrix
