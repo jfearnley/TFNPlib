@@ -76,19 +76,32 @@ private theorem primary_col_one_bit (x : RePolymatrix.Instance) (owner neighbor 
   · cases b <;> simp [Matrix₂.entry, h01, h10, Rational.zero]
   · cases b <;> simp [Matrix₂.entry, h00, h11, Rational.zero]
 
-private theorem primary_arc (x : RePolymatrix.Instance) (owner neighbor : Option Nat) (a b : Bool)
-    (nonzero : ((matrixBetween x.val.game.edges owner neighbor).entry a b).numerator ≠ 0) :
-    ∃ e ∈ x.val.game.edges, owner = some e.left ∧ neighbor = some e.right := by
-  have notZero : ((Matrix₂.zero.entry a b).numerator = 0) := by cases a <;> cases b <;> rfl
-  cases owner <;> cases neighbor <;> simp only [matrixBetween] at nonzero
-  all_goals try exact (nonzero notZero).elim
+/-- A nonzero lookup supplies an arc with the recorded endpoints. -/
+theorem matrixBetween_arc (edges : List Edge₂) (owner neighbor : Option Nat)
+    (nonzero : matrixBetween edges owner neighbor ≠ Matrix₂.zero) :
+    ∃ e ∈ edges, owner = some e.left ∧ neighbor = some e.right ∧
+      matrixBetween edges owner neighbor = e.leftPayoff := by
+  cases owner <;> cases neighbor <;> simp only [matrixBetween] at nonzero ⊢
+  all_goals try exact (nonzero rfl).elim
   rename_i i j
-  cases found : x.val.game.edges.find? (fun e => e.left == i && e.right == j) with
-  | none => rw [found] at nonzero; exact (nonzero notZero).elim
+  cases found : edges.find? (fun e => e.left == i && e.right == j) with
+  | none => exact (nonzero (by rw [found])).elim
   | some e =>
     have matchPair := List.find?_some found
     simp only [Bool.and_eq_true, beq_iff_eq] at matchPair
-    exact ⟨e, List.mem_of_find?_eq_some found, congrArg some matchPair.1.symm, congrArg some matchPair.2.symm⟩
+    exact ⟨e, List.mem_of_find?_eq_some found, congrArg some matchPair.1.symm,
+      congrArg some matchPair.2.symm, rfl⟩
+
+private theorem primary_arc (x : RePolymatrix.Instance) (owner neighbor : Option Nat) (a b : Bool)
+    (nonzero : ((matrixBetween x.val.game.edges owner neighbor).entry a b).numerator ≠ 0) :
+    ∃ e ∈ x.val.game.edges, owner = some e.left ∧ neighbor = some e.right := by
+  have matrixNonzero : matrixBetween x.val.game.edges owner neighbor ≠ Matrix₂.zero := by
+    intro zero
+    apply nonzero
+    rw [zero]
+    cases a <;> cases b <;> rfl
+  obtain ⟨e, member, left, right, _⟩ := matrixBetween_arc _ _ _ matrixNonzero
+  exact ⟨e, member, left, right⟩
 
 private theorem count_primary_le (n : Nat) (f : Move → Rational) (players candidates : List Nat)
     (distinct : players.Nodup)
@@ -129,6 +142,58 @@ private theorem count_primary_le (n : Nat) (f : Move → Rational) (players cand
   rw [ReBimatrix.nonzeroCount, List.countP_map, List.countP_eq_length_filter]
   simpa only [List.length_map, Function.comp_def, used] using length
 
+private def incomingPlayers (edges : List Edge₂) (owner : Option Nat) : List Nat :=
+  (edges.filter fun e => some e.left == owner).map Edge₂.right
+
+private theorem incomingPlayers_length (x : RePolymatrix.Instance) (which : Bool) (i : Nat) :
+    (incomingPlayers x.val.game.edges (side x.val which)[i]?).length ≤ 2 := by
+  let owner := (side x.val which)[i]?
+  change (incomingPlayers x.val.game.edges owner).length ≤ 2
+  unfold incomingPlayers
+  rw [List.length_map]
+  cases who : owner with
+  | none => simp
+  | some v =>
+    have range := side_player x.val which i v who
+    have bound := (x.property.2.2.2 v range).1
+    simpa only [who, Option.some_beq_some, ← List.countP_eq_length_filter, RePolymatrix.inDegree] using bound
+
+/-- Primary indices with a nonzero incoming matrix for this player. -/
+def primaryNeighbors (x : RestrictedPolymatrixWSNE.GameData) (which : Bool) (i : Nat) : List Nat :=
+  (List.range (sideSize x)).filter fun j =>
+    decide (matrixBetween x.game.edges (side x which)[i]? (side x (!which))[j]? ≠ Matrix₂.zero)
+
+theorem primaryNeighbors_length (x : RePolymatrix.Instance) (which : Bool) (i : Nat) :
+    (primaryNeighbors x.val which i).length ≤ 2 := by
+  let owner := (side x.val which)[i]?
+  let players := side x.val (!which)
+  let candidates := incomingPlayers x.val.game.edges owner
+  let indices := primaryNeighbors x.val which i
+  let player := fun j : Nat => players[j]?.getD 0
+  have found (j : Nat) (inside : j ∈ indices) :
+      ∃ v ∈ candidates, players[j]? = some v := by
+    have nonzero : matrixBetween x.val.game.edges owner players[j]? ≠ Matrix₂.zero :=
+      of_decide_eq_true (List.mem_filter.mp inside).2
+    obtain ⟨e, member, left, right, _⟩ := matrixBetween_arc _ _ _ nonzero
+    exact ⟨e.right, List.mem_map.mpr ⟨e, List.mem_filter.mpr ⟨member, by simp [left]⟩, rfl⟩, right⟩
+  have distinct : (indices.map player).Nodup := by
+    apply List.Nodup.map_on _ (List.nodup_range.filter _)
+    intro j hj k hk same
+    obtain ⟨v, _, readJ⟩ := found j hj
+    obtain ⟨w, _, readK⟩ := found k hk
+    have value : v = w := by simpa only [player, readJ, readK, Option.getD_some] using same
+    have bound := (List.getElem?_eq_some_iff.mp readJ).choose
+    exact ((side_nodup _ _).getElem?_inj bound).mp
+      (readJ.trans ((congrArg some value).trans readK.symm))
+  have included : indices.map player ⊆ candidates := by
+    intro v hv
+    obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hv
+    obtain ⟨u, hu, read⟩ := found j hj
+    simpa only [player, read, Option.getD_some] using hu
+  exact (by simpa only [List.length_map] using distinct.length_le_of_subset included :
+    indices.length ≤ candidates.length).trans
+    (incomingPlayers_length x which i)
+
 /-- At most two nonzero primary payoffs in any row at a fixed own action. -/
 theorem primary_row_count (x : RePolymatrix.Instance) (n i : Nat) (a which : Bool) :
     ReBimatrix.nonzeroCount ((primaryMoves n).map
@@ -136,17 +201,9 @@ theorem primary_row_count (x : RePolymatrix.Instance) (n i : Nat) (a which : Boo
   let owners := side x.val which
   let neighbors := side x.val (!which)
   let owner := owners[i]?
-  let candidates := ((x.val.game.edges.filter fun e => some e.left == owner).map Edge₂.right)
-  have enough : candidates.length ≤ 2 := by
-    unfold candidates
-    rw [List.length_map]
-    cases who : owner with
-    | none => simp
-    | some v =>
-      have range := side_player x.val which i v who
-      have bound := (x.property.2.2.2 v range).1
-      simpa only [who, Option.some_beq_some, ← List.countP_eq_length_filter, RePolymatrix.inDegree] using bound
-  refine (count_primary_le n _ neighbors candidates (side_nodup _ _) ?_ ?_).trans enough
+  let candidates := incomingPlayers x.val.game.edges owner
+  refine (count_primary_le n _ neighbors candidates (side_nodup _ _) ?_ ?_).trans
+    (incomingPlayers_length x which i)
   · intro j b h
     obtain ⟨e, member, own, other⟩ := primary_arc x owner neighbors[j]? a b h
     exact ⟨e.right, List.mem_map.mpr ⟨e, List.mem_filter.mpr ⟨member, by simp [own]⟩, rfl⟩, other⟩
