@@ -19,7 +19,7 @@ namespace TFNP.TypeOneColumnSimulation
 open Polymatrix
 open BimatrixStageOne (two four ZeroOrOne ColumnCovered)
 
-private theorem table_slices {α β : Type} (rs : List α) (cs : List β) (f : α → β → Rational)
+theorem table_slices {α β : Type} (rs : List α) (cs : List β) (f : α → β → Rational)
     (square : rs.length = cs.length) (R C : List Rational → Prop)
     (row : ∀ r ∈ rs, R (cs.map (f r))) (col : ∀ c ∈ cs, C (rs.map (fun r => f r c))) :
     let m : PayoffMatrix := rs.map (fun r => cs.map (f r))
@@ -35,7 +35,7 @@ private theorem table_slices {α β : Type} (rs : List α) (cs : List β) (f : �
     rw [table_column _ _ _ _ hj']
     exact col _ (List.getElem_mem hj')
 
-private theorem table_covered {α β : Type} (rs : List α) (cs : List β) (f : α → β → Rational)
+theorem table_covered {α β : Type} (rs : List α) (cs : List β) (f : α → β → Rational)
     (square : rs.length = cs.length)
     (covered : ∀ c ∈ cs, ∃ r ∈ rs, 1 ≤ (f r c).toRat) :
     ColumnCovered rs.length (rs.map fun r => cs.map (f r)) := by
@@ -47,7 +47,7 @@ private theorem table_covered {α β : Type} (rs : List α) (cs : List β) (f : 
   rw [table_entry rs cs f i j hi hj', eq]
   exact payoff
 
-private theorem square_actions (level : Level) (rows columns : List Unit) (active : PayoffMatrix)
+theorem square_actions (level : Level) (rows columns : List Unit) (active : PayoffMatrix)
     (size : rows.length = columns.length) :
     let parts := (List.range columns.length).partition (selectedColumn level active)
     (rowActions parts.1 rows).length = (columnActions parts.1 parts.2).length := by
@@ -96,7 +96,7 @@ private theorem unselected_column_shape {a : PayoffMatrix} {n j : Nat} (length :
     · exact bound
   exact Or.inl ⟨fun q hq => (values q hq).elim Or.inl (fun h => Or.inr (Or.inl h)), twos ▸ by decide, count⟩
 
-private theorem stageOne_gadget_row (bit : Bool) :
+theorem stageOne_gadget_row (bit : Bool) :
     BimatrixStageOne.RowShape [if bit then Rational.one else two, Rational.one] := by
   cases bit
   · exact Or.inr (Or.inl ⟨by simp [ReBimatrix.SmallPayoff, two], by decide, by decide⟩)
@@ -105,7 +105,7 @@ private theorem stageOne_gadget_row (bit : Bool) :
 private theorem stageOne_trigger_column : BimatrixStageOne.ColumnShape [Rational.one, Rational.one] :=
   Or.inl ⟨by simp [ReBimatrix.SmallPayoff], by decide, by decide⟩
 
-private theorem filter_cons_nonzero (v : Rational) (positive : v.numerator ≠ 0) (xs : List Rational) :
+theorem filter_cons_nonzero (v : Rational) (positive : v.numerator ≠ 0) (xs : List Rational) :
     nonzeroPayoffs (v :: nonzeroPayoffs xs) = v :: nonzeroPayoffs xs := by
   have p : (v.numerator != 0) = true := bne_iff_ne.mpr positive
   change List.filter _ (v :: nonzeroPayoffs xs) = _
@@ -181,7 +181,7 @@ theorem active_stageOne (rows columns : List Unit) (a : PayoffMatrix)
   exact ⟨table_slices rs cs _ square _ _ row col, table_covered rs cs _ square
     (left_coverage (level := .eight) (a := a) (fun _ hj => reBimatrix_coverage shape hj) rows size)⟩
 
-private theorem passive_shapes (level : Level) (rows columns : List Unit) (a b : PayoffMatrix)
+theorem passive_shapes (level : Level) (rows columns : List Unit) (a b : PayoffMatrix)
     (size : rows.length = columns.length) (valid : b.valid columns.length rows.length = true)
     (R C : List Rational → Prop) (rowOne : R [Rational.one]) (colOne : C [Rational.one])
     (rowTransfer : ∀ {xs ys}, SameNonzero xs ys → (∀ q ∈ ys, q.valid = true) → R xs → R ys)
