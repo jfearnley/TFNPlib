@@ -177,30 +177,28 @@ private theorem listLength_bound (ps : Answer) (limit : Nat)
 @[instance_reducible] def instanceEncoding : BinaryEncoding Instance :=
   restrictedEncoding GameData.binaryEncoding _
 
-private theorem answer_length (ε : Rational) (x : Instance) (answer : Answer)
-    (solution : IsSolution ε x answer) :
+/-- The witness budget bounds any profile with one probability per player. -/
+theorem profile_length_le (x : GameData) (answer : Answer)
+    (width : answer.length = x.game.players.length) (budget : checkBudget x answer = true) :
     (matrixProfileEncoding.encode answer).length ≤
-      (PolynomialBound.mk (restrictedCutoffCoefficient + 4) 41).eval (instanceEncoding.encode x).length := by
-  have checkFacts := solution
-  simp only [IsSolution, check, checkCanonical, checkBudget, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq]
-    at checkFacts
-  have width := (checkProfile_sound ε.normalize x.val.game answer checkFacts.2).1
-  let n := instanceLength x.val + 1
+      (PolynomialBound.mk (restrictedCutoffCoefficient + 4) 41).eval (GameData.binaryEncoding.encode x).length := by
+  simp only [checkBudget, List.all_eq_true, decide_eq_true_eq] at budget
+  let n := instanceLength x + 1
   have npos : 1 ≤ n := by simp [n]
   have n40 := Nat.one_le_pow 40 n npos
   have n41 := Nat.one_le_pow 41 n npos
   have count : answer.length ≤ n := width.trans_le
-    ((players_length_le x.val).trans (Nat.le_succ _))
-  have cutoff : profileCutoff x.val ≤ restrictedCutoffCoefficient * n^40 := profileCutoff_le x.val
-  have limit : 3 + profileCutoff x.val ≤ (restrictedCutoffCoefficient + 3) * n^40 := by
+    ((players_length_le x).trans (Nat.le_succ _))
+  have cutoff : profileCutoff x ≤ restrictedCutoffCoefficient * n^40 := profileCutoff_le x
+  have limit : 3 + profileCutoff x ≤ (restrictedCutoffCoefficient + 3) * n^40 := by
     rw [Nat.add_mul]
     omega
   have volume := Nat.mul_le_mul count limit
   rw [show n * ((restrictedCutoffCoefficient + 3) * n^40) = (restrictedCutoffCoefficient + 3) * n^41 by ring,
     Nat.add_mul restrictedCutoffCoefficient 3] at volume
-  have checked := listLength_bound answer (profileCutoff x.val) checkFacts.1
+  have checked := listLength_bound answer (profileCutoff x) budget
   change (matrixProfileEncoding.encode answer).length ≤
-    (restrictedCutoffCoefficient + 4) * ((GameData.binaryEncoding.encode x.val).length + 1)^41
+    (restrictedCutoffCoefficient + 4) * ((GameData.binaryEncoding.encode x).length + 1)^41
   rw [← instanceLength_eq]
   change (matrixProfileEncoding.encode answer).length ≤ (restrictedCutoffCoefficient + 4) * n^41
   rw [Nat.add_mul]
@@ -213,6 +211,10 @@ def problem (ε : Rational) : Problem where
   answerEncoding := matrixProfileEncoding
   IsSolution := IsSolution ε
   answerBound := ⟨restrictedCutoffCoefficient + 4, 41⟩
-  answer_length_le := answer_length ε
+  answer_length_le x answer solution := by
+    have h : (checkBudget x.val answer && checkProfile ε.normalize x.val.game answer) = true := solution
+    exact profile_length_le x.val answer
+      (checkProfile_sound ε.normalize x.val.game answer (Bool.and_eq_true_iff.mp h).2).1
+      (Bool.and_eq_true_iff.mp h).1
 
 end TFNP.RestrictedPolymatrixWSNE

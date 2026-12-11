@@ -319,6 +319,7 @@ import TFNP.Results.PPAD.RestrictedPolymatrixWSNE.Completeness
 import TFNP.Results.PPAD.SparseWinLoseBimatrix.Containment
 import TFNP.Results.PPAD.SparseWinLoseBimatrixWSNE.Containment
 import TFNP.Results.PPAD.RestrictedPureCircuit.Completeness
+import TFNP.Results.PPAD.RePolymatrix.Hardness
 import TFNP.Results.PPAD.PureCircuit.Completeness
 import TFNP.Results.PPAD.StrongSperner.Completeness
 import TFNP.Results.PPA.Leaf.Completeness
