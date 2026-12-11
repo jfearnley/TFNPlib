@@ -36,6 +36,7 @@ Read toward the root. Each child reduces to its parent.
 │           │               └── <a href="../../TFNP/Results/PPAD/StrongSperner/Containment.lean#L8">StrongSperner</a> · <a href="../../TFNP/Reductions/StrongSpernerToPureCircuit.lean#L306">reduction</a>
 │           └── <a href="../../TFNP/Results/PPAD/BimatrixNash/Containment.lean#L9">BimatrixNash</a> · <a href="../../TFNP/Reductions/BimatrixNashToLinearFixpoint.lean#L64">reduction</a> (ε ≥ 0)
 │               └── <a href="../../TFNP/Results/PPAD/SparseWinLoseBimatrix/Containment.lean#L9">SparseWinLoseBimatrix</a> · <a href="../../TFNP/Reductions/SparseWinLoseBimatrixToBimatrixNash.lean#L19">reduction</a>
+│                   └── <a href="../../TFNP/Results/PPAD/SparseWinLoseBimatrixWSNE/Containment.lean#L11">SparseWinLoseBimatrixWSNE</a> · <a href="../../TFNP/Reductions/SparseWinLoseBimatrixWSNEToSparseWinLoseBimatrix.lean#L90">reduction</a> (Nash tolerance ε²/8, ε > 0)
 ├── <a href="../../TFNP/Results/PPAD/ContinuousLocalOpt/Containment.lean#L9">ContinuousLocalOpt</a> · <a href="../../TFNP/Reductions/ContinuousLocalOptToEndOfLine.lean#L107">reduction</a>
 ├── <a href="../../TFNP/Results/PPAD/EndOfPotentialLine/Containment.lean#L7">EndOfPotentialLine</a> · <a href="../../TFNP/Reductions/EndOfPotentialLineToEndOfLine.lean#L50">reduction</a>
 │   └── <a href="../../TFNP/Results/PPAD/UniqueEndOfPotentialLine/Containment.lean#L7">UniqueEndOfPotentialLine</a> · <a href="../../TFNP/Reductions/UniqueEndOfPotentialLineToEndOfPotentialLine.lean#L27">reduction</a>

@@ -66,7 +66,8 @@ def IsSolution {admissible : Data → Prop} (x : {x : Data // admissible x})
     (p : Answer) : Prop :=
   check x.val p = true
 
-private theorem gameSize_le_dataSize (x : Data) :
+/-- The game encoding is a field of the instance encoding. -/
+theorem gameSize_le_dataSize (x : Data) :
     x.game.encodedSize ≤ (Data.binaryEncoding.encode x).length := by
   rcases x with ⟨g, ε⟩
   rw [Game.encodedSize_eq]
