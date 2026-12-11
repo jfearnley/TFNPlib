@@ -52,12 +52,13 @@ private theorem witnessLimit_le (g : Game) : witnessLimit g ≤ answerBound.eval
         (Nat.mul_le_mul_left _ square)) _
     _ = _ := by ring
 
-def problem (accuracy : Nat → Rat) : Problem where
-  Instance := Instance accuracy
-  encoding := BimatrixNash.instanceEncoding (SparseWinLoseBimatrix.WellFormed accuracy)
+/-- Use the same well-supported answer relation with a different game invariant. -/
+def problemFor (admissible : Data → Prop) : Problem where
+  Instance := {x : Data // admissible x}
+  encoding := BimatrixNash.instanceEncoding admissible
   Answer := Answer
   answerEncoding := probabilityProfileEncoding
-  IsSolution := IsSolution
+  IsSolution x p := check x.val p = true
   answerBound := answerBound
   answer_length_le := by
     intro x p accepted
@@ -66,5 +67,8 @@ def problem (accuracy : Nat → Rat) : Problem where
       simpa only [decide_eq_true_eq] using (Bool.and_eq_true_iff.mp accepted).1
     exact bounded.trans ((witnessLimit_le _).trans
       (answerBound.eval_mono (BimatrixNash.gameSize_le_dataSize x.val)))
+
+def problem (accuracy : Nat → Rat) : Problem :=
+  problemFor (SparseWinLoseBimatrix.WellFormed accuracy)
 
 end TFNP.SparseWinLoseBimatrixWSNE
