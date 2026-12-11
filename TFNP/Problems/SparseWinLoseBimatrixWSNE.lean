@@ -35,8 +35,9 @@ def IsSolution {accuracy : Nat → Rat} (x : Instance accuracy) (p : Answer) : P
 
 private def answerBound : PolynomialBound := ⟨16 + 8 * profileCutoffCoefficient, 45⟩
 
-private theorem witnessLimit_le (g : Game) : witnessLimit g ≤ answerBound.eval g.encodedSize := by
-  unfold witnessLimit answerBound PolynomialBound.eval
+theorem witnessLimit_le (g : Game) :
+    witnessLimit g ≤ (16 + 8 * profileCutoffCoefficient) * (g.encodedSize + 1)^45 := by
+  unfold witnessLimit
   rw [BimatrixNash.witnessLimit_eq]
   let n := g.encodedSize + 1
   change 1 + n * (4 + n * (11 + 4 * ((2 * profileCutoffCoefficient * n^42) * n))) ≤

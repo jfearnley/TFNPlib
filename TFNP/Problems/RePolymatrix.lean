@@ -1,4 +1,4 @@
-import TFNP.Problems.RestrictedPolymatrixWSNE
+import TFNP.Problems.RePolymatrix.Budget
 
 /-!
 # Restricted polymatrix well-supported equilibrium with integer payoffs
@@ -20,7 +20,7 @@ Batziou, Fearnley, Ghosh and Savani, Definition 5.1 of
 namespace TFNP.RePolymatrix
 
 open PTime.Encoding PTime.TM Polymatrix
-open RestrictedPolymatrixWSNE (GameData matrixProfileEncoding checkBudget)
+open RestrictedPolymatrixWSNE (GameData matrixProfileEncoding)
 
 def two : Rational := ⟨2, 1⟩
 
@@ -155,11 +155,11 @@ def problem (ε : Rational) : Problem where
   encoding := instanceEncoding
   answerEncoding := matrixProfileEncoding
   IsSolution := IsSolution ε
-  answerBound := (RestrictedPolymatrixWSNE.problem ε).answerBound
+  answerBound := RePolymatrix.answerBound
   answer_length_le x p accepted := by
     have facts : (checkBudget x.val p && checkProfile ε.normalize x.val.game p) = true := accepted
     have profile := (checkProfile_iff ε.normalize x p).mp (Bool.and_eq_true_iff.mp facts).2
-    exact RestrictedPolymatrixWSNE.profile_length_le x.val p profile.2.1
+    exact profile_length_le x.val p profile.2.1
       (Bool.and_eq_true_iff.mp facts).1
 
 end TFNP.RePolymatrix

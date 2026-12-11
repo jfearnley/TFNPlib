@@ -17,6 +17,7 @@ Read from the root outward. Each parent reduces to its child.
 │           │           └── <a href="../../TFNP/Results/PPAD/Brouwer/Hardness.lean#L8">Brouwer</a> · <a href="../../TFNP/Reductions/LinearFixpointToBrouwer.lean#L59">reduction</a>
 │           │               └── <a href="../../TFNP/Results/PPAD/KuhnSperner/Hardness.lean#L8">KuhnSperner</a> · <a href="../../TFNP/Reductions/BrouwerToKuhnSperner.lean#L160">reduction</a>
 │           └── <a href="../../TFNP/Results/PPAD/RePolymatrix/Hardness.lean#L19">RePolymatrix</a> · <a href="../../TFNP/Reductions/RestrictedPureCircuitToRePolymatrix.lean#L67">reduction</a> (ε &lt; 1/2)
+│               └── <a href="../../TFNP/Results/PPAD/ReBimatrix/Hardness.lean#L19">ReBimatrix</a> · <a href="../../TFNP/Reductions/RePolymatrixToReBimatrix.lean#L23">reduction</a> (tolerance δ/(24m), δ &lt; 1/2)
 ├── <a href="../../TFNP/Results/PPAD/Leaf/Hardness.lean#L8">Leaf</a> · <a href="../../TFNP/Reductions/EndOfLineToLeaf.lean#L33">reduction</a>
 └── <a href="../../TFNP/Results/PPAD/Pigeon/Hardness.lean#L8">Pigeon</a> · <a href="../../TFNP/Reductions/EndOfLineToPigeon.lean#L32">reduction</a>
 </pre>
