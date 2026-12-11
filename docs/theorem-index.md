@@ -21,7 +21,7 @@ Trace the hardness and membership proofs from each class's defining problem in t
 | PaddedUniqueForwardEOPL | Active forward line with unit steps and a common last potential | [UEOPL-hard](../TFNP/Results/UEOPL/PaddedUniqueForwardEOPL/Hardness.lean), [padding reduction](../TFNP/Reductions/UniqueForwardEOPLPlusOneToPaddedUniqueForwardEOPL.lean) |
 | Pigeon | Find a collision or a preimage of zero | [PPP-complete](../TFNP/Results/PPP/Pigeon/Completeness.lean), [PPAD-hard](../TFNP/Results/PPAD/Pigeon/Hardness.lean) |
 | SinkOfDag | Strictly increasing potential edges with a distinguished zero start. Accept a stopped start or a witnessed sink. | [PLS-complete](../TFNP/Results/PLS/SinkOfDag/Completeness.lean) |
-| SinkOfLine | EndOfLine circuits with a designated zero source and successor-then-predecessor violations | [PPADS-complete](../TFNP/Results/PPADS/SinkOfLine/Completeness.lean), [Ghentiyala and Li, Definition 2.9](https://eccc.weizmann.ac.il/report/2025/123/revision/1/download) |
+| SinkOfLine | EndOfLine circuits with a designated zero source and successor-then-predecessor violations | [PPADS-complete](../TFNP/Results/PPADS/SinkOfLine/Completeness.lean), [in PPP](../TFNP/Results/PPP/SinkOfLine/Containment.lean), [Ghentiyala and Li, Definition 2.9](https://eccc.weizmann.ac.il/report/2025/123/revision/1/download) |
 | SinkOfDagOrEndOfLine | The concrete either-solution problem for the PLS and PPAD anchors | [in PPAD](../TFNP/Results/PPAD/SinkOfDagOrEndOfLine/Containment.lean), [in PLS](../TFNP/Results/PLS/SinkOfDagOrEndOfLine/Containment.lean), [generates PPAD ∩ PLS](../TFNP/Results/EitherSolution.lean), [EOPL-complete](../TFNP/Results/EOPL/SinkOfDagOrEndOfLine/Completeness.lean), [CLS-complete](../TFNP/Results/CLS/SinkOfDagOrEndOfLine/Completeness.lean) |
 | UniqueEndOfPotentialLine | Inherited EndOfPotentialLine answers and pairs of active vertices with overlapping potentials | [UEOPL-complete](../TFNP/Results/UEOPL/UniqueEndOfPotentialLine/Completeness.lean), [in EOPL](../TFNP/Results/EOPL/UniqueEndOfPotentialLine/Containment.lean), [in CLS](../TFNP/Results/CLS/UniqueEndOfPotentialLine/Containment.lean), [in PPAD](../TFNP/Results/PPAD/UniqueEndOfPotentialLine/Containment.lean), [in PLS](../TFNP/Results/PLS/UniqueEndOfPotentialLine/Containment.lean) |
 | LinearFixpoint | Exact rational fixed point with a checked evaluation trace | [PPAD-complete](../TFNP/Results/PPAD/LinearFixpoint/Completeness.lean) |
@@ -53,7 +53,8 @@ Trace the hardness and membership proofs from each class's defining problem in t
 - `eopl_subset_cls` uses the [certified continuous staircase reduction](../TFNP/Reductions/EndOfPotentialLineToContinuousLocalOpt.lean).
 - `eopl_eq_cls`, `cls_eq_ppad_inter_pls`, and `ueopl_subset_cls` combine these inclusions. [Class equalities](../TFNP/Results/Collapse.lean)
 - `ueopl_subset_ppad` composes the two inclusions. [Class containment theorems](../TFNP/Results/Containments.lean)
-- `ppad_subset_ppp` uses the [EndOfLine-to-Pigeon reduction](../TFNP/Reductions/EndOfLineToPigeon.lean).
+- [`ppads_subset_ppp`](../TFNP/Results/PPP/SinkOfLine/Containment.lean#L12) uses the [SinkOfLine-to-Pigeon reduction](../TFNP/Reductions/SinkOfLineToPigeon.lean).
+- `ppad_subset_ppp` uses [EndOfLine in PPP via SinkOfLine](../TFNP/Results/PPP/EndOfLine/Containment.lean).
 - `ppad_subset_ppa` uses the [EndOfLine-to-Leaf reduction](../TFNP/Reductions/EndOfLineToLeaf.lean).
 
 The [class-collapse criteria](../TFNP/Results/Collapse.lean) identify the exact reductions for the equalities with PPAD ∩ PLS.

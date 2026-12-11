@@ -1,11 +1,11 @@
-import TFNP.Classes.PPP
-import TFNP.Reductions.EndOfLineToPigeon
+import TFNP.Reductions.EndOfLineToSinkOfLine
+import TFNP.Results.PPP.SinkOfLine.Containment
 
-/-! # EndOfLine is in PPP via the redirecting pigeonhole circuit -/
+/-! # EndOfLine is in PPP via SinkOfLine -/
 
 namespace TFNP
 
 theorem endOfLine_inPPP : InPPP endOfLine :=
-  ⟨endOfLineToPigeonReduction⟩
+  sinkOfLine_inPPP.elim fun r => ⟨r.comp endOfLineToSinkOfLineReduction⟩
 
 end TFNP

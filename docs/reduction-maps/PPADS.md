@@ -20,3 +20,7 @@ Read toward the root. Each child reduces to its parent.
 </pre>
 
 Every SinkOfLine answer is also an EndOfLine answer on the same circuits. This gives [PPAD ⊆ PPADS](../../TFNP/Results/PPADS/EndOfLine/Containment.lean#L12). [PPAD containment tree](PPAD.md#containment)
+
+## Other reductions
+
+- [SinkOfLine → Pigeon](../../TFNP/Reductions/SinkOfLineToPigeon.lean#L21) proves [PPADS ⊆ PPP](../../TFNP/Results/PPP/SinkOfLine/Containment.lean#L12). [PPP containment tree](PPP.md#containment)
