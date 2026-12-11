@@ -31,7 +31,7 @@ theorem partition_untouched {level : Level} {a : PayoffMatrix} {n j : Nat} :
   simp only [List.partition_eq_filter_filter, List.mem_filter, List.mem_range, Function.comp_def,
     Bool.not_eq_true']
 
-private theorem rowAction_mem_iff (selected : List Nat) (rows : List Unit) (r : RowAction) :
+theorem rowAction_mem_iff (selected : List Nat) (rows : List Unit) (r : RowAction) :
     r ∈ rowActions selected rows ↔ match r with
     | .gadget j _ => j ∈ selected
     | .original i => i < rows.length := by
@@ -39,7 +39,7 @@ private theorem rowAction_mem_iff (selected : List Nat) (rows : List Unit) (r : 
   | gadget j bit => cases bit <;> simp [rowActions, List.mem_flatMap]
   | original i => simp [rowActions, List.mem_flatMap]
 
-private theorem columnAction_mem_iff (selected untouched : List Nat) (c : ColumnAction) :
+theorem columnAction_mem_iff (selected untouched : List Nat) (c : ColumnAction) :
     c ∈ columnActions selected untouched ↔ match c with
     | .first j | .second j | .trigger j => j ∈ selected
     | .original j => j ∈ untouched := by
@@ -106,8 +106,8 @@ private theorem right_nonnegative {level : Level} {a b : PayoffMatrix} {n : Nat}
     | trigger t => exact (source.passiveBounds t (partition_selected.mp jc).1 k (size ▸ ir)).1
     | original t => exact (source.passiveBounds t (partition_untouched.mp jc).1 k (size ▸ ir)).1
 
-private theorem left_coverage {level : Level} {a b : PayoffMatrix} {n : Nat}
-    (source : SourcePayoffs level n a b) (rows : List Unit) (size : rows.length = n) :
+theorem left_coverage {level : Level} {a : PayoffMatrix} {n : Nat}
+    (coverage : BimatrixStageOne.ColumnCovered n a) (rows : List Unit) (size : rows.length = n) :
     let parts := (List.range n).partition (selectedColumn level a)
     ∀ j ∈ columnActions parts.1 parts.2, ∃ i ∈ rowActions parts.1 rows, 1 ≤ (leftPayoff level a i j).toRat := by
   dsimp only
@@ -122,11 +122,11 @@ private theorem left_coverage {level : Level} {a b : PayoffMatrix} {n : Nat}
   | trigger j =>
     exact ⟨.gadget j false, gadgetRow_mem _ _ jc false, by simp [leftPayoff]⟩
   | original j =>
-    obtain ⟨i, hi, payoff⟩ := source.activeCoverage j (partition_untouched.mp jc).1
+    obtain ⟨i, hi, payoff⟩ := coverage j (partition_untouched.mp jc).1
     exact ⟨.original i, originalRow_mem _ _ (size.symm ▸ hi), payoff⟩
 
-private theorem right_coverage {level : Level} {a b : PayoffMatrix} {n : Nat}
-    (source : SourcePayoffs level n a b) (rows : List Unit) (size : rows.length = n) :
+theorem right_coverage {level : Level} {a b : PayoffMatrix} {n : Nat}
+    (coverage : BimatrixStageOne.ColumnCovered n b) (rows : List Unit) (size : rows.length = n) :
     let parts := (List.range n).partition (selectedColumn level a)
     ∀ i ∈ rowActions parts.1 rows, ∃ j ∈ columnActions parts.1 parts.2, 1 ≤ (rightPayoff b j i).toRat := by
   dsimp only
@@ -140,7 +140,7 @@ private theorem right_coverage {level : Level} {a b : PayoffMatrix} {n : Nat}
     · exact ⟨.second j, second, by simp [rightPayoff]⟩
     · exact ⟨.first j, first, by simp [rightPayoff]⟩
   | original i =>
-    obtain ⟨j, hj, payoff⟩ := source.passiveCoverage i (size ▸ ir)
+    obtain ⟨j, hj, payoff⟩ := coverage i (size ▸ ir)
     cases selected : selectedColumn level a j
     · exact ⟨.original j, originalColumn_mem parts.1 _ (partition_untouched.mpr ⟨hj, selected⟩), payoff⟩
     · exact ⟨.trigger j, (gadgetColumns_mem _ parts.2 (partition_selected.mpr ⟨hj, selected⟩)).2.2, payoff⟩
@@ -199,9 +199,9 @@ theorem response_floors {level : Level} {a b : PayoffMatrix} {n : Nat}
   have rsize : (rowActions parts.1 rows).length ≤ 3 * n := by rw [rowActions_length, size]; omega
   have csize : (columnActions parts.1 parts.2).length ≤ 3 * n := by rw [columnActions_length]; omega
   have hl := exists_large_payoff _ _ (leftPayoff level a) y (3 * n) (by omega) csize
-    eq.rightNonnegative eq.rightSum (left_nonnegative source rows size) (left_coverage source rows size)
+    eq.rightNonnegative eq.rightSum (left_nonnegative source rows size) (left_coverage source.activeCoverage rows size)
   have hr := exists_large_payoff _ _ (rightPayoff b) x (3 * n) (by omega) rsize
-    eq.leftNonnegative eq.leftSum (right_nonnegative source rows size) (right_coverage source rows size)
+    eq.leftNonnegative eq.leftSum (right_nonnegative source rows size) (right_coverage source.passiveCoverage rows size)
   simpa only [Nat.cast_mul, Nat.cast_ofNat] using And.intro hl hr
 
 theorem encoded_large_witness {level : Level} {a b : PayoffMatrix} {n : Nat}
@@ -243,7 +243,7 @@ theorem encoded_large_witness {level : Level} {a b : PayoffMatrix} {n : Nat}
         BimatrixStageOne.four, ReBimatrix.eight, Rational.zero, Rational.one, Rational.toRat_eq_div] <;> linarith
   exact block.trans (largeBlock.trans (le_add_of_nonneg_right free))
 
-private theorem reBimatrix_entry_values {m : PayoffMatrix} {n : Nat}
+theorem reBimatrix_entry_values {m : PayoffMatrix} {n : Nat}
     (shape : ReBimatrix.MatrixShape n m) {i j : Nat} (hi : i < n) (hj : j < n) :
     ReBimatrix.SmallPayoff (m.entry i j) ∨ m.entry i j = ReBimatrix.eight := by
   have member : m.entry i j ∈ (List.range n).map (m.entry i) :=
@@ -252,7 +252,7 @@ private theorem reBimatrix_entry_values {m : PayoffMatrix} {n : Nat}
   · exact Or.inl (small _ member)
   · exact (large _ member).elim (fun zero => Or.inl (Or.inl zero)) Or.inr
 
-private theorem reBimatrix_coverage {m : PayoffMatrix} {n j : Nat}
+theorem reBimatrix_coverage {m : PayoffMatrix} {n j : Nat}
     (shape : ReBimatrix.MatrixShape n m) (hj : j < n) :
     ∃ i < n, 1 ≤ (m.entry i j).toRat := by
   let values := (List.range n).map fun i => m.entry i j

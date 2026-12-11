@@ -71,7 +71,7 @@ theorem simulate_actionCount (level : Level) (rows columns : List Unit) (a b : P
 private theorem zero_valid : Rational.zero.valid = true := by
   simp [Rational.valid_iff, Rational.zero]
 
-private theorem entry_valid (m : PayoffMatrix) (r c : Nat) (valid : m.valid r c = true)
+theorem entry_valid (m : PayoffMatrix) (r c : Nat) (valid : m.valid r c = true)
     (i j : Nat) : (m.entry i j).valid = true := by
   simp only [PayoffMatrix.valid, Bool.and_eq_true, List.all_eq_true] at valid
   unfold PayoffMatrix.entry
@@ -84,7 +84,7 @@ private theorem entry_valid (m : PayoffMatrix) (r c : Nat) (valid : m.valid r c 
     | some q =>
       exact (valid.2 xs (List.mem_of_getElem? row)).2 q (List.mem_of_getElem? val)
 
-private theorem leftPayoff_valid (level : Level) (m : PayoffMatrix) (r c : Nat) (valid : m.valid r c = true)
+theorem leftPayoff_valid (level : Level) (m : PayoffMatrix) (r c : Nat) (valid : m.valid r c = true)
     (i : RowAction) (j : ColumnAction) : (leftPayoff level m i j).valid = true := by
   cases i <;> cases j <;> simp only [leftPayoff, encodingPart, Bool.false_eq_true, ite_false, ite_true]
   all_goals first
@@ -93,7 +93,7 @@ private theorem leftPayoff_valid (level : Level) (m : PayoffMatrix) (r c : Nat) 
     | (cases level <;> repeat' split <;>
         simp_all [Level.half, two, four, Rational.zero, Rational.one, Rational.valid_iff])
 
-private theorem rightPayoff_valid (m : PayoffMatrix) (r c : Nat) (valid : m.valid r c = true)
+theorem rightPayoff_valid (m : PayoffMatrix) (r c : Nat) (valid : m.valid r c = true)
     (j : ColumnAction) (i : RowAction) : (rightPayoff m j i).valid = true := by
   cases j <;> cases i <;> simp only [rightPayoff]
   all_goals first
@@ -101,7 +101,7 @@ private theorem rightPayoff_valid (m : PayoffMatrix) (r c : Nat) (valid : m.vali
     | exact zero_valid
     | (repeat' split <;> simp_all [Rational.zero, Rational.one, Rational.valid_iff])
 
-private theorem table_valid {α β : Type} (rs : List α) (cs : List β) (f : α → β → Rational)
+theorem table_valid {α β : Type} (rs : List α) (cs : List β) (f : α → β → Rational)
     (valid : ∀ i j, (f i j).valid = true) :
     PayoffMatrix.valid (rs.map fun r => cs.map (f r)) rs.length cs.length = true := by
   simp only [PayoffMatrix.valid, List.length_map, beq_self_eq_true, Bool.true_and, List.all_eq_true]

@@ -19,7 +19,7 @@ open ReBimatrix (SmallPayoff nonzeroCount eight)
 theorem nonzeroPayoffs_length (xs : List Rational) :
     (nonzeroPayoffs xs).length = nonzeroCount xs := List.countP_eq_length_filter.symm
 
-private theorem countP_nonzeroPayoffs (xs : List Rational) (p : Rational → Bool)
+theorem countP_nonzeroPayoffs (xs : List Rational) (p : Rational → Bool)
     (nonzero : ∀ q ∈ xs, p q → q.numerator ≠ 0) :
     (nonzeroPayoffs xs).countP p = xs.countP p := by
   rw [nonzeroPayoffs, List.countP_filter]

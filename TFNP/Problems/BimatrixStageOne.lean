@@ -3,8 +3,10 @@ import TFNP.Problems.ReBimatrix
 /-!
 # Well-supported equilibrium in stage-one bimatrix games
 
-Both players' matrices have the shapes in Definition 6.1. The instance
-invariant uses owner-first storage as in `ReBimatrix`.
+Both players' matrices have the shapes in Definition 6.1 and every
+column has a nonzero payoff. The construction preserves this coverage,
+which the next simulation uses for its best-response payoff bound. The
+matrices use owner-first storage as in `ReBimatrix`.
 
 ## References
 
@@ -36,9 +38,16 @@ def MatrixShape (n : Nat) (m : PayoffMatrix) : Prop :=
   (∀ a < n, RowShape ((List.range n).map (m.entry a))) ∧
     ∀ b < n, ColumnShape ((List.range n).map fun a => m.entry a b)
 
+/-- Every opposing action has a response with payoff at least one. -/
+def ColumnCovered (n : Nat) (m : PayoffMatrix) : Prop :=
+  ∀ j < n, ∃ i < n, 1 ≤ (m.entry i j).toRat
+
+def CoveredMatrix (n : Nat) (m : PayoffMatrix) : Prop :=
+  MatrixShape n m ∧ ColumnCovered n m
+
 def WellFormed (accuracy : Nat → Rat) (x : Data) : Prop :=
   BimatrixNash.WellFormed accuracy x ∧ x.game.actionCount 0 = x.game.actionCount 1 ∧
-    ∀ e ∈ x.game.edges, MatrixShape x.actionCount e.leftPayoff ∧ MatrixShape x.actionCount e.rightPayoff
+    ∀ e ∈ x.game.edges, CoveredMatrix x.actionCount e.leftPayoff ∧ CoveredMatrix x.actionCount e.rightPayoff
 
 abbrev Instance (accuracy : Nat → Rat) := {x : Data // WellFormed accuracy x}
 abbrev Answer := Profile
