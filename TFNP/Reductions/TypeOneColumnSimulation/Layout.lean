@@ -1,3 +1,4 @@
+import TFNP.Data.Polymatrix.BimatrixTable
 import TFNP.Reductions.TypeOneColumnSimulation.Construction
 
 /-!
@@ -66,32 +67,6 @@ theorem simulate_actionCount (level : Level) (rows columns : List Unit) (a b : P
   change (List.map _ (rowActions _ _)).length = _ ∧ (List.map _ (columnActions _ _)).length = _
   rw [List.length_map, rowActions_length, List.length_map, columnActions_length]
   omega
-
-theorem table_entry {α β : Type} (rs : List α) (cs : List β) (f : α → β → Rational)
-    (i j : Nat) (hi : i < rs.length) (hj : j < cs.length) :
-    PayoffMatrix.entry (rs.map fun r => cs.map (f r)) i j = f rs[i] cs[j] := by
-  simp only [PayoffMatrix.entry, List.getElem?_map, List.getElem?_eq_getElem hi,
-    List.getElem?_eq_getElem hj, Option.map_some, Option.getD_some]
-
-theorem table_row {α β : Type} (rs : List α) (cs : List β) (f : α → β → Rational)
-    (i : Nat) (hi : i < rs.length) :
-    ((List.range cs.length).map (PayoffMatrix.entry (rs.map fun r => cs.map (f r)) i)) =
-      cs.map (f rs[i]) := by
-  apply List.ext_getElem
-  · simp
-  · intro j hj _
-    have h : j < cs.length := by simpa only [List.length_map, List.length_range] using hj
-    simp only [List.getElem_map, List.getElem_range, table_entry _ _ _ i j hi h]
-
-theorem table_column {α β : Type} (rs : List α) (cs : List β) (f : α → β → Rational)
-    (j : Nat) (hj : j < cs.length) :
-    ((List.range rs.length).map fun i => PayoffMatrix.entry (rs.map fun r => cs.map (f r)) i j) =
-      rs.map (fun r => f r cs[j]) := by
-  apply List.ext_getElem
-  · simp
-  · intro i hi _
-    have h : i < rs.length := by simpa only [List.length_map, List.length_range] using hi
-    simp only [List.getElem_map, List.getElem_range, table_entry _ _ _ i j h hj]
 
 private theorem zero_valid : Rational.zero.valid = true := by
   simp [Rational.valid_iff, Rational.zero]
