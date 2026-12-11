@@ -18,6 +18,11 @@ private theorem idxOf_of_read {α : Type} [BEq α] [LawfulBEq α] {ls : List α}
   obtain ⟨inside, same⟩ := List.getElem?_eq_some_iff.mp read
   rw [← same, unique.idxOf_getElem]
 
+theorem originalRowWeight_toRat (selected : List Nat) (rows : List Unit)
+    (unique : selected.Nodup) (p : Profile) {i : Nat} (hi : i < rows.length) :
+    p.toRat 0 (2 * selected.length + i) = p.toRat 0 ((rowActions selected rows).idxOf (.original i)) := by
+  rw [idxOf_of_read (rowActions_nodup selected rows unique) (rowActions_original _ _ _ hi)]
+
 theorem originalRowWeights_sum (selected : List Nat) (rows : List Unit) (unique : selected.Nodup)
     (p : Profile) :
     ((List.range rows.length).map (fun i => p.toRat 0 (2 * selected.length + i))).sum =
@@ -26,8 +31,7 @@ theorem originalRowWeights_sum (selected : List Nat) (rows : List Unit) (unique 
   apply congrArg List.sum
   apply List.map_congr_left
   intro i hi
-  simp only [idxOf_of_read (rowActions_nodup selected rows unique)
-    (rowActions_original _ _ _ (List.mem_range.mp hi))]
+  exact originalRowWeight_toRat selected rows unique p (List.mem_range.mp hi)
 
 private theorem retained_select_toRat (selected untouched : List Nat) (hs : selected.Nodup) (hu : untouched.Nodup)
     (weights : List Rational) (den : ∀ q ∈ weights, 0 < q.denominator)
@@ -75,6 +79,31 @@ private theorem retained_untouched_toRat (selected untouched : List Nat)
   rw [ite_eq_right (fun hk => absent (List.idxOf_lt_length_iff.mp hk)),
     idxOf_of_read (columnActions_nodup selected untouched hs hu) h]
 
+/-- The retained column weight in the label-indexed simulated profile. -/
+def columnWeight (selected : List Nat) (ε : Rat) (y : ColumnAction → Rat) (j : Nat) : Rat :=
+  if j ∈ selected then
+    if 11 * ε ≤ blockMass y j then y (.first j) else 0
+  else y (.original j)
+
+theorem retainedColumnWeight_toRat (level : Level) (n : Nat) (active : PayoffMatrix)
+    (weights : List Rational) (den : ∀ q ∈ weights, 0 < q.denominator)
+    (cutoff : Rational) (cutoffDen : 0 < cutoff.denominator) {ε : Rat}
+    (cutoffEq : cutoff.toRat = 11 * ε) {j : Nat} (hj : j < n) :
+    let parts := (List.range n).partition (selectedColumn level active)
+    let y := fun c => (probabilityAt weights ((columnActions parts.1 parts.2).idxOf c)).toRat
+    (retainedColumnWeight cutoff parts.1 parts.2 weights j).toRat = columnWeight parts.1 ε y j := by
+  let parts := (List.range n).partition (selectedColumn level active)
+  have hs : parts.1.Nodup := by simp only [parts, List.partition_eq_filter_filter]; exact List.nodup_range.filter _
+  have hu : parts.2.Nodup := by simp only [parts, List.partition_eq_filter_filter]; exact List.nodup_range.filter _
+  change _ = columnWeight parts.1 ε _ j
+  by_cases member : j ∈ parts.1
+  · rw [retained_select_toRat parts.1 parts.2 hs hu weights den cutoff cutoffDen member, cutoffEq]
+    simp only [columnWeight, ite_eq_left member]; rfl
+  · have untouched : j ∈ parts.2 := partition_untouched.mpr
+      ⟨hj, Bool.eq_false_iff.mpr fun h => member (partition_selected.mpr ⟨hj, h⟩)⟩
+    rw [retained_untouched_toRat parts.1 parts.2 hs hu weights cutoff untouched member]
+    simp only [columnWeight, ite_eq_right member]; rfl
+
 private theorem sum_zero_mask {α : Type} (xs : List α) (keep : α → Bool) (f : α → Rat) :
     (xs.map (fun a => if keep a then f a else 0)).sum = ((xs.filter keep).map f).sum := by
   induction xs with
@@ -113,6 +142,13 @@ theorem retainedColumnWeights_sum (level : Level) (n : Nat) (active : PayoffMatr
       ((partition_selected.mp h).2.symm.trans (partition_untouched.mp hj).2)
     exact retained_untouched_toRat parts.1 parts.2 hs hu weights cutoff hj no
 
+theorem recoveryCutoff_spec (ε : Rational) (positive : 0 < ε.denominator) :
+    0 < (ε.mulRaw ⟨11, 1⟩).denominator ∧ (ε.mulRaw ⟨11, 1⟩).toRat = 11 * ε.toRat := by
+  refine ⟨Rational.mulRaw_pos positive (by decide), ?_⟩
+  rw [Rational.mulRaw_toRat]
+  have eleven : (⟨11, 1⟩ : Rational).toRat = 11 := by norm_num [Rational.toRat_eq_div]
+  rw [eleven, mul_comm]
+
 /-- Each of the two vectors read by the recovery algorithm has positive
 mass on an accepted profile of the simulated game. -/
 theorem executable_recovery_masses {level : Level} {rows columns : List Unit} {a b : PayoffMatrix}
@@ -138,11 +174,7 @@ theorem executable_recovery_masses {level : Level} {rows columns : List Unit} {a
   have den (q : Rational) (hq : q ∈ p.row 1) : 0 < q.denominator :=
     ((Rational.valid_iff q).mp ((Rational.probability_iff _).mp
       (checkMixedProfile_probabilities _ _ mixed 1 q hq)).1).1
-  have cutoffDen := Rational.mulRaw_pos εDen (show 0 < (⟨11, 1⟩ : Rational).denominator by decide)
-  have cutoffEq : (ε.mulRaw ⟨11, 1⟩).toRat = 11 * ε.toRat := by
-    rw [Rational.mulRaw_toRat]
-    have eleven : (⟨11, 1⟩ : Rational).toRat = 11 := by norm_num [Rational.toRat_eq_div]
-    rw [eleven, mul_comm]
+  obtain ⟨cutoffDen, cutoffEq⟩ := recoveryCutoff_spec ε εDen
   constructor
   · change 0 < ((List.range rows.length).map (fun i => p.toRat 0 (2 * parts.1.length + i))).sum
     rw [originalRowWeights_sum parts.1 rows hs p]

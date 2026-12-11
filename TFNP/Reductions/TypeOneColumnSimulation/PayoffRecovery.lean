@@ -14,11 +14,6 @@ namespace TFNP.TypeOneColumnSimulation
 open Polymatrix
 open scoped BigOperators
 
-def columnWeight (selected : List Nat) (ε : Rat) (y : ColumnAction → Rat) (j : Nat) : Rat :=
-  if j ∈ selected then
-    if 11 * ε ≤ blockMass y j then y (.first j) else 0
-  else y (.original j)
-
 theorem original_rowPayoff_error {level : Level} {a b : PayoffMatrix} {n : Nat}
     (source : SourcePayoffs level n a b) (npos : 0 < n) (rows : List Unit) (size : rows.length = n)
     {ε : Rat} {x : RowAction → Rat} {y : ColumnAction → Rat}
