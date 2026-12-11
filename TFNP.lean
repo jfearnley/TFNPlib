@@ -303,6 +303,8 @@ import TFNP.Results.UEOPL.UniqueForwardEOPL.Completeness
 import TFNP.Results.UEOPL.UniqueForwardEOPLPlusOne.Completeness
 import TFNP.Results.PPAD.EndOfLine.Completeness
 import TFNP.Results.PPAD.SinkOfDagOrEndOfLine.Containment
+import TFNP.Results.PPADS.EndOfLine.Containment
+import TFNP.Results.PPADS.SinkOfLine.Completeness
 import TFNP.Results.PPA.EndOfLine.Containment
 import TFNP.Results.PPAD.Leaf.Hardness
 import TFNP.Results.PPP.EndOfLine.Containment

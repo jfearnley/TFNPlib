@@ -3,6 +3,7 @@
 TFNPlib is a library of Lean formalized containment and hardness results for the computational complexity classes within TFNP. Currently we have results for:
 
 * [PPAD](docs/reduction-maps/PPAD.md) defined by [EndOfLine](TFNP/Problems/EndOfLine.lean)
+* [PPADS](docs/reduction-maps/PPADS.md) defined by [SinkOfLine](TFNP/Problems/SinkOfLine.lean)
 * [PLS](docs/reduction-maps/PLS.md) defined by [LocalOpt](TFNP/Problems/LocalOpt.lean)
 * [PPA](docs/reduction-maps/PPA.md) defined by [Leaf](TFNP/Problems/Leaf.lean)
 * [PPP](docs/reduction-maps/PPP.md) defined by [Pigeon](TFNP/Problems/Pigeon.lean)
