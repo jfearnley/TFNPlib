@@ -5,6 +5,7 @@ Each map starts at the problem that defines the class. In the **hardness** tree,
 | Class map | Defining problem | A route to explore |
 | --- | --- | --- |
 | [PPAD](PPAD.md) | EndOfLine | StrongSperner and PureCircuit lead to polymatrix WSNE. The return passes through LinearFixpoint, Brouwer, and KuhnSperner. |
+| [PPADS](PPADS.md) | SinkOfLine | Every SinkOfLine answer solves EndOfLine, giving PPAD ⊆ PPADS. |
 | [PLS](PLS.md) | LocalOpt | CircuitFlip and SinkOfDag each reduce to LocalOpt in one direction and receive a reduction in the other. |
 | [PPA](PPA.md) | Leaf | The path to fixed-tolerance Consensus Halving passes through Strong Tucker variants. The return passes through Tucker. |
 | [PPP](PPP.md) | Pigeon | EndOfLine reduces to Pigeon, giving PPAD ⊆ PPP. |
