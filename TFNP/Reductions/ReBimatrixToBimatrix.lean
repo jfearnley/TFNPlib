@@ -1,4 +1,5 @@
 import TFNP.Problems.ReBimatrix
+import TFNP.Problems.SparseWinLoseBimatrixWSNE.Budget
 import TFNP.Reductions.BimatrixNashToBimatrix
 
 /-!
@@ -21,29 +22,13 @@ private theorem build_certified (accuracy : Nat → Rat) :
   ⟨retypeCertificate BimatrixNashToBimatrix.gameData_tm_certificate Subtype.val build
     (fun _ => rfl) (fun _ => rfl)⟩
 
-/-- The budget for reallocated profiles includes the ordinary Nash budget. -/
-private theorem nashWitnessLimit_le (g : Game) :
-    BimatrixNash.witnessLimit g ≤ SparseWinLoseBimatrixWSNE.witnessLimit g := by
-  unfold SparseWinLoseBimatrixWSNE.witnessLimit
-  let n := g.encodedSize + 1
-  have positive : 0 < n := Nat.zero_lt_succ _
-  let size := BimatrixNash.witnessLimit g
-  have inner : size ≤ 11 + 4 * (size * n) :=
-    (Nat.le_mul_of_pos_right size positive).trans
-      ((Nat.le_mul_of_pos_left _ (by decide : 0 < 4)).trans (Nat.le_add_left ..))
-  calc
-    size ≤ n * (11 + 4 * (size * n)) := inner.trans (Nat.le_mul_of_pos_left _ positive)
-    _ ≤ 4 + n * (11 + 4 * (size * n)) := Nat.le_add_left ..
-    _ ≤ n * (4 + n * (11 + 4 * (size * n))) := Nat.le_mul_of_pos_left _ positive
-    _ ≤ 1 + _ := Nat.le_add_left ..
-
 private theorem correct {accuracy : Nat → Rat} (nonnegative : ∀ n, 0 ≤ accuracy n)
     (x : ReBimatrix.Instance accuracy) (z : Bimatrix.Answer)
     (accepted : Bimatrix.IsSolution (build x) z) :
     (ReBimatrix.problem accuracy).IsSolution x z := by
   obtain ⟨_, mixed, supported⟩ := (Bimatrix.isSolution_iff _ _).mp accepted
   have bounded := (Bimatrix.probabilityProfileSize_le _ _ accepted).trans
-    (nashWitnessLimit_le x.val.game)
+    (SparseWinLoseBimatrixWSNE.nashWitnessLimit_le x.val.game)
   have den := ((Rational.valid_iff _).mp x.property.1.2.2.1).1
   have ε : 0 ≤ x.val.tolerance.toRat := by
     rw [x.property.1.2.2.2]
