@@ -311,6 +311,7 @@ import TFNP.Results.PPP.EndOfLine.Containment
 import TFNP.Results.PPP.SinkOfLine.Containment
 import TFNP.Results.PPAD.Pigeon.Hardness
 import TFNP.Results.PPAD.LinearFixpoint.Completeness
+import TFNP.Results.PPAD.BimatrixNash.Containment
 import TFNP.Results.PPAD.Brouwer.Completeness
 import TFNP.Results.PPAD.KuhnSperner.Completeness
 import TFNP.Results.PPAD.PolymatrixWSNE.Completeness

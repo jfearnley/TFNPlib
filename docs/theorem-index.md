@@ -6,6 +6,7 @@ Trace the hardness and membership proofs from each class's defining problem in t
 
 | Problem | Defining variant | Checked results |
 | --- | --- | --- |
+| BimatrixNash | Approximate Nash equilibrium in a rational two-player game at a nonnegative size-indexed tolerance | [in PPAD](../TFNP/Results/PPAD/BimatrixNash/Containment.lean), [reduction to LinearFixpoint](../TFNP/Reductions/BimatrixNashToLinearFixpoint.lean) |
 | Brouwer | Approximate fixed point or Lipschitz violation for a weighted nonlinear circuit on a binary mesh in the cube | [PPAD-complete](../TFNP/Results/PPAD/Brouwer/Completeness.lean), [reduction from LinearFixpoint](../TFNP/Reductions/LinearFixpointToBrouwer.lean) |
 | CircuitFlip | Minimize the unsigned output of a Boolean circuit under single-bit flips | [PLS-complete](../TFNP/Results/PLS/CircuitFlip/Completeness.lean) |
 | ConsensusHalving | Normalized rational step densities and at most one cut per agent, with positive rational additive tolerance supplied in the instance | [PPA-complete](../TFNP/Results/PPA/ConsensusHalving/Completeness.lean), [interval semantics](../TFNP/Problems/ConsensusHalving/Semantics.lean), [reduction to Tucker](../TFNP/Reductions/ConsensusHalvingToTucker.lean) |
@@ -29,7 +30,7 @@ Trace the hardness and membership proofs from each class's defining problem in t
 | RestrictedPolymatrixWSNE | Two actions per player, bipartite, maximum degree three. Completeness holds for fixed rational additive 0 ≤ ε < 1/3 | [PPAD-complete](../TFNP/Results/PPAD/RestrictedPolymatrixWSNE/Completeness.lean) |
 | PureCircuit | Robust three-valued gate constraints | [PPAD-complete](../TFNP/Results/PPAD/PureCircuit/Completeness.lean) |
 | RestrictedPureCircuit | Restricted gate set and bipartite degree-three interaction graph | [PPAD-complete](../TFNP/Results/PPAD/RestrictedPureCircuit/Completeness.lean) |
-| SparseWinLoseBimatrix | Approximate Nash equilibrium in a normalized 3-sparse win–lose bimatrix game at a nonnegative size-indexed tolerance | [in PPAD](../TFNP/Results/PPAD/SparseWinLoseBimatrix/Containment.lean), [reduction to exact polymatrix WSNE](../TFNP/Reductions/SparseWinLoseBimatrixToPolymatrixWSNE.lean) |
+| SparseWinLoseBimatrix | Approximate Nash equilibrium in a 3-sparse win–lose bimatrix game at a nonnegative size-indexed tolerance | [in PPAD](../TFNP/Results/PPAD/SparseWinLoseBimatrix/Containment.lean), [reduction to BimatrixNash](../TFNP/Reductions/SparseWinLoseBimatrixToBimatrixNash.lean) |
 | StrongSperner | Sign coverage on a unary grid with inward boundary labels | [PPAD-complete](../TFNP/Results/PPAD/StrongSperner/Completeness.lean) |
 | SuperUniqueTarski | Circuit fixed point or a monotonicity, slice non-uniqueness, or encoding violation on a succinct rectangular grid | [in UEOPL](../TFNP/Results/UEOPL/SuperUniqueTarski/Containment.lean), [reduction to OPDC](../TFNP/Reductions/SuperUniqueTarskiToOPDC.lean), [Fearnley and Savani, Definition 6 and Theorem 10](https://arxiv.org/abs/2411.05666v3) |
 | Tucker | Adjacent opposite labels or a boundary antipodality violation on a succinct rectangular grid | [PPA-complete](../TFNP/Results/PPA/Tucker/Completeness.lean), [reduction to Leaf](../TFNP/Reductions/TuckerToLeaf.lean) |

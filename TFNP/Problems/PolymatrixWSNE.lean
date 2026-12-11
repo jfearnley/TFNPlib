@@ -37,29 +37,28 @@ def check (ε : Rational) (g : Game) (answer : Answer) : Bool :=
 
 def IsSolution (ε : Rational) (g : Instance) (answer : Answer) : Prop := check ε g.val answer = true
 
-private theorem answer_length (ε : Rational) (g : Instance) (answer : Answer) (solution : IsSolution ε g answer) :
-    (probabilityProfileEncoding.encode answer).length ≤
-      (PolynomialBound.mk (profileCutoffCoefficient + 8) 42).eval (instanceEncoding.encode g).length := by
-  have checks := solution
-  simp only [IsSolution, check, checkCanonical, checkBudget, checkSupportedProfile, Bool.and_eq_true,
-    List.all_eq_true, decide_eq_true_eq] at checks
-  obtain ⟨dims, rows⟩ := checkMixedProfile_dimensions g.val answer checks.2.1
-  let n := g.val.encodedSize + 1
+/-- The per-coordinate budget bounds the entire encoded mixed profile. -/
+theorem probabilityProfileSize_le_of_budget (g : Game) (answer : Profile)
+    (budget : checkBudget g answer = true) (mixed : checkMixedProfile g answer = true) :
+    probabilityProfileSize answer ≤ (profileCutoffCoefficient + 8) * (g.encodedSize + 1)^42 := by
+  simp only [checkBudget, List.all_eq_true, decide_eq_true_eq] at budget
+  obtain ⟨dims, rows⟩ := checkMixedProfile_dimensions g answer mixed
+  let n := g.encodedSize + 1
   have n1 : 1 ≤ n := by simp [n]
   have n40 := Nat.one_le_pow 40 n n1
   have n41 := Nat.one_le_pow 41 n n1
   have n42 := Nat.one_le_pow 42 n n1
-  have width : answer.length ≤ n := dims.trans_le (g.val.players_le_size.trans (Nat.le_succ _))
-  have cap : g.val.profileCutoff = profileCutoffCoefficient * n^40 := g.val.profileCutoff_eq
+  have width : answer.length ≤ n := dims.trans_le (g.players_le_size.trans (Nat.le_succ _))
+  have cap : g.profileCutoff = profileCutoffCoefficient * n^40 := g.profileCutoff_eq
   have rowSize (row : List Rational) (member : row ∈ answer) :
       probabilityRowSize row ≤ (profileCutoffCoefficient + 4) * n^41 := by
     obtain ⟨i, hi, eq⟩ := List.mem_iff_getElem.mp member
     have count : row.length ≤ n := by
       rw [← eq, rows i hi]
-      exact (g.val.actionCount_le_size i).trans (Nat.le_succ _)
-    have length := listSize_le Rational.encodedLength row g.val.profileCutoff (checks.1 row member)
-    change probabilityRowSize row ≤ 1 + row.length * (3 + g.val.profileCutoff) at length
-    have value : 3 + g.val.profileCutoff ≤ (profileCutoffCoefficient + 3) * n^40 := by
+      exact (g.actionCount_le_size i).trans (Nat.le_succ _)
+    have length := listSize_le Rational.encodedLength row g.profileCutoff (budget row member)
+    change probabilityRowSize row ≤ 1 + row.length * (3 + g.profileCutoff) at length
+    have value : 3 + g.profileCutoff ≤ (profileCutoffCoefficient + 3) * n^40 := by
       rw [cap, Nat.add_mul]
       omega
     have product := Nat.mul_le_mul count value
@@ -75,12 +74,18 @@ private theorem answer_length (ε : Rational) (g : Instance) (answer : Answer) (
   have product := Nat.mul_le_mul width value
   rw [show n * ((profileCutoffCoefficient + 7) * n^41) = (profileCutoffCoefficient + 7) * n^42 by ring,
     Nat.add_mul profileCutoffCoefficient 7] at product
-  change (probabilityProfileEncoding.encode answer).length ≤
-    (profileCutoffCoefficient + 8) * ((Game.binaryEncoding.encode g.val).length + 1)^42
-  rw [← probabilityProfileSize_eq, ← Game.encodedSize_eq]
   change probabilityProfileSize answer ≤ (profileCutoffCoefficient + 8) * n^42
   rw [Nat.add_mul]
   omega
+
+private theorem answer_length (ε : Rational) (g : Instance) (answer : Answer) (solution : IsSolution ε g answer) :
+    (probabilityProfileEncoding.encode answer).length ≤
+      (PolynomialBound.mk (profileCutoffCoefficient + 8) 42).eval (instanceEncoding.encode g).length := by
+  simp only [IsSolution, check, checkCanonical, checkSupportedProfile, Bool.and_eq_true] at solution
+  change (probabilityProfileEncoding.encode answer).length ≤
+    (profileCutoffCoefficient + 8) * ((Game.binaryEncoding.encode g.val).length + 1)^42
+  rw [← probabilityProfileSize_eq, ← Game.encodedSize_eq]
+  exact probabilityProfileSize_le_of_budget g.val answer solution.1 solution.2.1
 
 def problem (ε : Rational) : Problem where
   Instance := Instance
