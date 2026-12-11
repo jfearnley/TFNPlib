@@ -20,14 +20,14 @@ open Polymatrix
 open BimatrixStageOne (two)
 open ReBimatrix (SmallPayoff)
 
-private theorem two_row_unique {a : PayoffMatrix} {n j i : Nat}
-    (shape : BimatrixStageTwo.CoveredMatrix n a) (hj : j < n) (hi : i < n)
+theorem two_row_unique {a : PayoffMatrix} {n j i : Nat}
+    (shape : BimatrixStageTwo.ColumnShape ((List.range n).map fun t => a.entry t j)) (hi : i < n)
     (value : a.entry i j = two) :
     ∀ t < n, a.entry t j = two ↔ t = i := by
   let found := (List.range n).filter (fun t => a.entry t j == two)
   have upper : found.length ≤ 1 := by
     simp only [found, ← List.countP_eq_length_filter]
-    have col := (shape.2.1 j hj).2.1
+    have col := shape.2.1
     simpa only [List.countP_map, Function.comp_def] using col
   have member (t : Nat) (ht : t < n) (entry : a.entry t j = two) : t ∈ found :=
     List.mem_filter.mpr ⟨List.mem_range.mpr ht, beq_iff_eq.mpr entry⟩
@@ -61,7 +61,7 @@ private theorem column_eq {a : PayoffMatrix} {n j i u : Nat} (shape : BimatrixSt
     rcases allowed with zero | one | eqTwo
     · exact zero
     · exact (single ((ones t ht).mp one)).elim
-    · exact (same ((two_row_unique shape hj hi value t ht).mp eqTwo)).elim
+    · exact (same ((two_row_unique (shape.2.1 j hj) hi value t ht).mp eqTwo)).elim
 
 theorem paired_columns {a : PayoffMatrix} {n i j k : Nat}
     (shape : BimatrixStageTwo.CoveredMatrix n a)
