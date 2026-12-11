@@ -6,7 +6,8 @@ Trace the hardness and membership proofs from each class's defining problem in t
 
 | Problem | Defining variant | Checked results |
 | --- | --- | --- |
-| BimatrixNash | Approximate Nash equilibrium in a rational two-player game at a nonnegative size-indexed tolerance | [in PPAD](../TFNP/Results/PPAD/BimatrixNash/Containment.lean), [reduction to LinearFixpoint](../TFNP/Reductions/BimatrixNashToLinearFixpoint.lean) |
+| Bimatrix | Exact Nash equilibrium in a two-player game with arbitrary rational payoffs | [PPAD-complete](../TFNP/Results/PPAD/Bimatrix/Completeness.lean), [reduction from ReBimatrix](../TFNP/Reductions/ReBimatrixToBimatrix.lean), [reduction to LinearFixpoint](../TFNP/Reductions/BimatrixToLinearFixpoint.lean), [Chen, Deng and Teng, Theorem 5.2](https://arxiv.org/abs/0704.1678) |
+| BimatrixNash | Approximate Nash equilibrium in a rational two-player game at a nonnegative size-indexed tolerance | [in PPAD](../TFNP/Results/PPAD/BimatrixNash/Containment.lean), [reduction to Bimatrix](../TFNP/Reductions/BimatrixNashToBimatrix.lean) |
 | Brouwer | Approximate fixed point or Lipschitz violation for a weighted nonlinear circuit on a binary mesh in the cube | [PPAD-complete](../TFNP/Results/PPAD/Brouwer/Completeness.lean), [reduction from LinearFixpoint](../TFNP/Reductions/LinearFixpointToBrouwer.lean) |
 | CircuitFlip | Minimize the unsigned output of a Boolean circuit under single-bit flips | [PLS-complete](../TFNP/Results/PLS/CircuitFlip/Completeness.lean) |
 | ConsensusHalving | Normalized rational step densities and at most one cut per agent, with positive rational additive tolerance supplied in the instance | [PPA-complete](../TFNP/Results/PPA/ConsensusHalving/Completeness.lean), [interval semantics](../TFNP/Problems/ConsensusHalving/Semantics.lean), [reduction to Tucker](../TFNP/Reductions/ConsensusHalvingToTucker.lean) |

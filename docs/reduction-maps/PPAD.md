@@ -18,6 +18,7 @@ Read from the root outward. Each parent reduces to its child.
 │           │               └── <a href="../../TFNP/Results/PPAD/KuhnSperner/Hardness.lean#L8">KuhnSperner</a> · <a href="../../TFNP/Reductions/BrouwerToKuhnSperner.lean#L160">reduction</a>
 │           └── <a href="../../TFNP/Results/PPAD/RePolymatrix/Hardness.lean#L19">RePolymatrix</a> · <a href="../../TFNP/Reductions/RestrictedPureCircuitToRePolymatrix.lean#L67">reduction</a> (ε &lt; 1/2)
 │               └── <a href="../../TFNP/Results/PPAD/ReBimatrix/Hardness.lean#L19">ReBimatrix</a> · <a href="../../TFNP/Reductions/RePolymatrixToReBimatrix.lean#L23">reduction</a> (tolerance δ/(24m), δ &lt; 1/2)
+│                   └── <a href="../../TFNP/Results/PPAD/Bimatrix/Hardness.lean#L13">Bimatrix</a> · <a href="../../TFNP/Reductions/ReBimatrixToBimatrix.lean#L61">reduction</a> (δ = 0)
 ├── <a href="../../TFNP/Results/PPAD/Leaf/Hardness.lean#L8">Leaf</a> · <a href="../../TFNP/Reductions/EndOfLineToLeaf.lean#L33">reduction</a>
 └── <a href="../../TFNP/Results/PPAD/Pigeon/Hardness.lean#L8">Pigeon</a> · <a href="../../TFNP/Reductions/EndOfLineToPigeon.lean#L32">reduction</a>
 </pre>
@@ -36,9 +37,10 @@ Read toward the root. Each child reduces to its parent.
 │           │       └── <a href="../../TFNP/Results/PPAD/RestrictedPureCircuit/Containment.lean#L9">RestrictedPureCircuit</a> · <a href="../../TFNP/Reductions/RestrictedPureCircuitToRestrictedPolymatrixWSNE.lean#L73">reduction</a> (ε = 1/4)
 │           │           └── <a href="../../TFNP/Results/PPAD/PureCircuit/Containment.lean#L8">PureCircuit</a> · <a href="../../TFNP/Reductions/PureCircuitToRestrictedPureCircuit.lean#L75">reduction</a>
 │           │               └── <a href="../../TFNP/Results/PPAD/StrongSperner/Containment.lean#L8">StrongSperner</a> · <a href="../../TFNP/Reductions/StrongSpernerToPureCircuit.lean#L306">reduction</a>
-│           └── <a href="../../TFNP/Results/PPAD/BimatrixNash/Containment.lean#L9">BimatrixNash</a> · <a href="../../TFNP/Reductions/BimatrixNashToLinearFixpoint.lean#L64">reduction</a> (ε ≥ 0)
-│               └── <a href="../../TFNP/Results/PPAD/SparseWinLoseBimatrix/Containment.lean#L9">SparseWinLoseBimatrix</a> · <a href="../../TFNP/Reductions/SparseWinLoseBimatrixToBimatrixNash.lean#L19">reduction</a>
-│                   └── <a href="../../TFNP/Results/PPAD/SparseWinLoseBimatrixWSNE/Containment.lean#L11">SparseWinLoseBimatrixWSNE</a> · <a href="../../TFNP/Reductions/SparseWinLoseBimatrixWSNEToSparseWinLoseBimatrix.lean#L90">reduction</a> (Nash tolerance ε²/8, ε > 0)
+│           └── <a href="../../TFNP/Results/PPAD/Bimatrix/Containment.lean#L9">Bimatrix</a> · <a href="../../TFNP/Reductions/BimatrixToLinearFixpoint.lean#L38">reduction</a> (exact Nash)
+│               └── <a href="../../TFNP/Results/PPAD/BimatrixNash/Containment.lean#L9">BimatrixNash</a> · <a href="../../TFNP/Reductions/BimatrixNashToBimatrix.lean#L46">reduction</a> (ε ≥ 0)
+│                   └── <a href="../../TFNP/Results/PPAD/SparseWinLoseBimatrix/Containment.lean#L9">SparseWinLoseBimatrix</a> · <a href="../../TFNP/Reductions/SparseWinLoseBimatrixToBimatrixNash.lean#L19">reduction</a>
+│                       └── <a href="../../TFNP/Results/PPAD/SparseWinLoseBimatrixWSNE/Containment.lean#L11">SparseWinLoseBimatrixWSNE</a> · <a href="../../TFNP/Reductions/SparseWinLoseBimatrixWSNEToSparseWinLoseBimatrix.lean#L90">reduction</a> (Nash tolerance ε²/8, ε > 0)
 ├── <a href="../../TFNP/Results/PPAD/ContinuousLocalOpt/Containment.lean#L9">ContinuousLocalOpt</a> · <a href="../../TFNP/Reductions/ContinuousLocalOptToEndOfLine.lean#L107">reduction</a>
 ├── <a href="../../TFNP/Results/PPAD/EndOfPotentialLine/Containment.lean#L7">EndOfPotentialLine</a> · <a href="../../TFNP/Reductions/EndOfPotentialLineToEndOfLine.lean#L50">reduction</a>
 │   └── <a href="../../TFNP/Results/PPAD/UniqueEndOfPotentialLine/Containment.lean#L7">UniqueEndOfPotentialLine</a> · <a href="../../TFNP/Reductions/UniqueEndOfPotentialLineToEndOfPotentialLine.lean#L27">reduction</a>
@@ -47,4 +49,4 @@ Read toward the root. Each child reduces to its parent.
 
 Both WSNE problems use fixed rational additive ε. Hardness holds for ε < 1/3, membership for ε ≥ 0, and completeness for 0 ≤ ε < 1/3. The restricted games have two actions per player, a bipartite interaction graph, and maximum degree three. The two uses of ε = 1/4 connect the parameter-free problems on either side of the games. Leaf and Pigeon also appear as the anchors of [PPA](PPA.md) and [PPP](PPP.md).
 
-The sparse win–lose containment route passes through ordinary bimatrix games with arbitrary rational payoffs. The reduction to `BimatrixNash` keeps the two payoff matrices, the tolerance, and the equilibrium answer. The next reduction recovers an exact equilibrium from a linear fixed point, so the `BimatrixNash` containment theorem also covers tolerance zero.
+The sparse win–lose containment route first drops the payoff and sparsity restrictions, yielding `BimatrixNash` with the same matrices and tolerance. It then drops the tolerance, yielding `Bimatrix` with arbitrary rational payoffs and an exact equilibrium as its answer. The exact equilibrium also meets any nonnegative tolerance. The hardness direction for exact `Bimatrix` uses the restricted {0,1,2,8} game at zero tolerance.

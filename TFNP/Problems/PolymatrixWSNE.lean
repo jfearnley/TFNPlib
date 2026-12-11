@@ -19,11 +19,17 @@ namespace TFNP.PolymatrixWSNE
 
 open PTime.Encoding PTime.TM Polymatrix
 
-abbrev Instance := {g : Game // g.valid = true ∧ g.Normalized}
+def WellFormed (g : Game) : Prop := g.valid = true ∧ g.Normalized
+
+abbrev Instance := {g : Game // WellFormed g}
 abbrev Answer := Profile
 
+@[instance_reducible] def instanceEncodingFor (admissible : Game → Prop) :
+    BinaryEncoding {g : Game // admissible g} :=
+  restrictedEncoding Game.binaryEncoding admissible
+
 @[instance_reducible] def instanceEncoding : BinaryEncoding Instance :=
-  restrictedEncoding Game.binaryEncoding _
+  instanceEncodingFor WellFormed
 
 def checkBudget (g : Game) (answer : Answer) : Bool :=
   let cap := g.profileCutoff
@@ -78,22 +84,27 @@ theorem probabilityProfileSize_le_of_budget (g : Game) (answer : Profile)
   rw [Nat.add_mul]
   omega
 
-private theorem answer_length (ε : Rational) (g : Instance) (answer : Answer) (solution : IsSolution ε g answer) :
+private theorem answer_length {admissible : Game → Prop} (ε : Rational)
+    (g : {g : Game // admissible g}) (answer : Answer) (solution : check ε g.val answer = true) :
     (probabilityProfileEncoding.encode answer).length ≤
-      (PolynomialBound.mk (profileCutoffCoefficient + 8) 42).eval (instanceEncoding.encode g).length := by
-  simp only [IsSolution, check, checkCanonical, checkSupportedProfile, Bool.and_eq_true] at solution
+      (PolynomialBound.mk (profileCutoffCoefficient + 8) 42).eval
+        ((instanceEncodingFor admissible).encode g).length := by
+  simp only [check, checkCanonical, checkSupportedProfile, Bool.and_eq_true] at solution
   change (probabilityProfileEncoding.encode answer).length ≤
     (profileCutoffCoefficient + 8) * ((Game.binaryEncoding.encode g.val).length + 1)^42
   rw [← probabilityProfileSize_eq, ← Game.encodedSize_eq]
   exact probabilityProfileSize_le_of_budget g.val answer solution.1 solution.2.1
 
-def problem (ε : Rational) : Problem where
-  Instance := Instance
+/-- Use the fixed-tolerance verifier on any restriction of the game type. -/
+def problemFor (admissible : Game → Prop) (ε : Rational) : Problem where
+  Instance := {g : Game // admissible g}
   Answer := Answer
-  encoding := instanceEncoding
+  encoding := instanceEncodingFor admissible
   answerEncoding := probabilityProfileEncoding
-  IsSolution := IsSolution ε
+  IsSolution g p := check ε g.val p = true
   answerBound := ⟨profileCutoffCoefficient + 8, 42⟩
   answer_length_le := answer_length ε
+
+def problem (ε : Rational) : Problem := problemFor WellFormed ε
 
 end TFNP.PolymatrixWSNE
