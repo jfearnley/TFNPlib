@@ -99,38 +99,44 @@ def verifier : Verifier problem where
 
 /-! ## Totality -/
 
+/-- The successor-then-predecessor equation fails at some vertex of every valid instance. -/
+theorem Instance.exists_successor_mismatch (x : Instance) (valid : x.valid = true) :
+    ∃ v : Bits, v.length = x.successor.inputWidth ∧ x.predecessor.eval (x.successor.eval v) ≠ v := by
+  have conditions := valid
+  simp only [Instance.valid, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true'] at conditions
+  have succWidth : x.successor.inputWidth = x.successor.outputWidth := by
+    have h := conditions.1.1.1.1
+    simp only [BooleanCircuit.validSelfMap, Bool.and_eq_true, beq_iff_eq] at h
+    exact h.2
+  have predZero : x.predecessor.eval x.zero = x.zero := conditions.1.2
+  have succZero : x.successor.eval x.zero ≠ x.zero := by simpa using conditions.2
+  let next : List.Vector Bool x.successor.inputWidth → List.Vector Bool x.successor.inputWidth :=
+    fun v => ⟨x.successor.eval v.val, (x.successor.eval_length v.val).trans succWidth.symm⟩
+  by_contra missing
+  have inv (v : List.Vector Bool x.successor.inputWidth) :
+      x.predecessor.eval (next v).val = v.val := by
+    by_contra bad
+    exact missing ⟨v.val, v.property, bad⟩
+  have inj : Function.Injective next := by
+    intro u v eq
+    exact Subtype.ext ((inv u).symm.trans (eq ▸ inv v))
+  obtain ⟨v, hv⟩ := Finite.surjective_of_injective inj ⟨x.zero, x.successor.zero_length⟩
+  have zeroHit : (next v).val = x.zero := congrArg Subtype.val hv
+  have vZero : v.val = x.zero := by rw [← inv v, zeroHit, predZero]
+  apply succZero
+  change x.successor.eval v.val = x.zero at zeroHit
+  simpa only [vZero] using zeroHit
+
 theorem total : Total problem := by
   intro x
   by_cases valid : x.valid = true
-  · have conditions := valid
-    simp only [Instance.valid, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true'] at conditions
-    have succWidth : x.successor.inputWidth = x.successor.outputWidth := by
-      have h := conditions.1.1.1.1
-      simp only [BooleanCircuit.validSelfMap, Bool.and_eq_true, beq_iff_eq] at h
-      exact h.2
-    have predZero : x.predecessor.eval x.zero = x.zero := conditions.1.2
-    have succZero : x.successor.eval x.zero ≠ x.zero := by simpa using conditions.2
-    let next : List.Vector Bool x.successor.inputWidth → List.Vector Bool x.successor.inputWidth :=
-      fun v => ⟨x.successor.eval v.val, (x.successor.eval_length v.val).trans succWidth.symm⟩
-    by_contra missing
-    have inv (v : List.Vector Bool x.successor.inputWidth) :
-        x.predecessor.eval (next v).val = v.val := by
-      by_contra bad
-      apply missing
-      refine ⟨.vertex v.val, ?_⟩
-      change check (x, .vertex v.val) = true
-      change x.predecessor.eval (x.successor.eval v.val) ≠ v.val at bad
-      simp [check, valid, v.property, bad]
-    have inj : Function.Injective next := by
-      intro u v eq
-      exact Subtype.ext ((inv u).symm.trans (eq ▸ inv v))
-    obtain ⟨v, hv⟩ := Finite.surjective_of_injective inj ⟨x.zero, x.successor.zero_length⟩
-    have zeroHit : (next v).val = x.zero := congrArg Subtype.val hv
-    have vZero : v.val = x.zero := by rw [← inv v, zeroHit, predZero]
-    apply succZero
-    change x.successor.eval v.val = x.zero at zeroHit
-    simpa only [vZero] using zeroHit
-  · exact ⟨.invalidInstance, by change !x.valid = true; simp [valid]⟩
+  · obtain ⟨v, width, mismatch⟩ := x.exists_successor_mismatch valid
+    refine ⟨.vertex v, ?_⟩
+    change check (x, .vertex v) = true
+    simp [check, valid, width, mismatch]
+  · refine ⟨.invalidInstance, ?_⟩
+    change check (x, .invalidInstance) = true
+    simp [check, valid]
 
 end TFNP.EndOfLine
 
