@@ -45,3 +45,5 @@ Read toward the root. Each child reduces to its parent.
 </pre>
 
 Both WSNE problems use fixed rational additive ε. Hardness holds for ε < 1/3, membership for ε ≥ 0, and completeness for 0 ≤ ε < 1/3. The restricted games have two actions per player, a bipartite interaction graph, and maximum degree three. The two uses of ε = 1/4 connect the parameter-free problems on either side of the games. Leaf and Pigeon also appear as the anchors of [PPA](PPA.md) and [PPP](PPP.md).
+
+The sparse win–lose containment route passes through ordinary bimatrix games with arbitrary rational payoffs. The reduction to `BimatrixNash` keeps the two payoff matrices, the tolerance, and the equilibrium answer. The next reduction recovers an exact equilibrium from a linear fixed point, so the `BimatrixNash` containment theorem also covers tolerance zero.
