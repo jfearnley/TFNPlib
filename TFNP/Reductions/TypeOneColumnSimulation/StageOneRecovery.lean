@@ -37,14 +37,14 @@ theorem stageOneTolerance_valid {k : Nat} (positive : 0 < k) :
   · change (1 : Nat).gcd (192 * 17088^2 * k^5) = 1
     exact Nat.gcd_one_left _
 
-private theorem stageOneTolerance_value (k : Nat) :
+theorem stageOneTolerance_value (k : Nat) :
     (stageOneTolerance k).toRat = 1 / (192 * 17088^2 * (k : Rat)^5) := by
   rw [Rational.toRat_eq_div]
   change (1 : Rat) / ((192 * 17088^2 * k^5 : Nat) : Rat) = _
   push_cast
   norm_num
 
-private theorem intermediateTolerance_value (ε : Rational) (m : Nat) :
+theorem intermediateTolerance_value (ε : Rational) (m : Nat) :
     (intermediateTolerance ε m).toRat = 17088 * (m : Rat)^2 * ε.toRat := by
   rw [intermediateTolerance, Rational.mulRaw_toRat, Rational.toRat_eq_div
     (⟨Int.ofNat (17088 * m^2), 1⟩ : Rational)]

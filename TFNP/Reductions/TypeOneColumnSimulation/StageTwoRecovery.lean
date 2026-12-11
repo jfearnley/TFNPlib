@@ -87,13 +87,7 @@ theorem recoverStageTwo_checked {rows columns : List Unit} {a b : PayoffMatrix}
   have validε : ε.valid = true := twoPassTolerance_valid coefPos (positive.trans_le (grow₁.trans grow₂))
   have εDen := ((Rational.valid_iff _).mp validε).1
   have ηDen : 0 < η.denominator := Rational.mulRaw_pos εDen (show (0 : Nat) < 1 by decide)
-  have ηValue : η.toRat = 17088 * (m : Rat)^2 * ε.toRat := by
-    dsimp only [η]
-    rw [intermediateTolerance, Rational.mulRaw_toRat, Rational.toRat_eq_div
-      (⟨Int.ofNat (17088 * m^2), 1⟩ : Rational)]
-    change ε.toRat * ((((17088 * m^2 : Nat) : Int) : Rat) / (1 : Rat)) = _
-    push_cast
-    ring
+  have ηValue : η.toRat = 17088 * (m : Rat)^2 * ε.toRat := intermediateTolerance_value ε m
   obtain ⟨εNonnegative, ηNonnegative, εSmall, ηSmall, error⟩ := twoPassTolerance_bounds 5 coefPos positive grow₁ grow₂
   have validA₁ : a₁.valid rows₁.length cols₁.length = true := by
     simpa only [rows₁, cols₁, List.length_map] using

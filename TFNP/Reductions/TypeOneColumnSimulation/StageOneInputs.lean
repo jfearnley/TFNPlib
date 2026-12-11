@@ -12,7 +12,7 @@ namespace TFNP.TypeOneColumnSimulation
 
 open Polymatrix
 
-private theorem stageOne_entry_values {m : PayoffMatrix} {n i j : Nat}
+theorem stageOne_entry_values {m : PayoffMatrix} {n i j : Nat}
     (shape : BimatrixStageOne.MatrixShape n m) (hi : i < n) (hj : j < n) :
     ReBimatrix.SmallPayoff (m.entry i j) ∨ m.entry i j = BimatrixStageOne.four := by
   have member : m.entry i j ∈ (List.range n).map (m.entry i) :=

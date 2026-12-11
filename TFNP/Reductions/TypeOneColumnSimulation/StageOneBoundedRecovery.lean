@@ -1,5 +1,4 @@
-import TFNP.Data.Polymatrix.RoundedProfileSize
-import TFNP.Problems.SparseWinLoseBimatrixWSNE.Budget
+import TFNP.Problems.SparseWinLoseBimatrixWSNE.RoundedWitness
 import TFNP.Reductions.TypeOneColumnSimulation.StageOneRecovery
 
 /-!
@@ -18,22 +17,6 @@ def stageOneGrid (g : Game) : Nat := 3072 * (g.actionCount 0)^3
 
 def recoverStageOneBounded (ε : Rational) (g : Game) (p : Profile) : Profile :=
   roundProfile (stageOneGrid g) (recoverStageOne ε g p)
-
-private theorem stageOneGrid_fits (g : Game) : 4 + 4 * stageOneGrid g ≤ g.profileCutoff := by
-  rw [Game.profileCutoff_eq]
-  let length := g.encodedSize + 1
-  have one : 1 ≤ length := Nat.succ_le_succ (Nat.zero_le _)
-  have big : 1 ≤ length^40 := Nat.one_le_pow _ _ one
-  have cube : (g.actionCount 0)^3 ≤ length^40 :=
-    (Nat.pow_le_pow_left ((g.actionCount_le_size 0).trans (Nat.le_succ _)) 3).trans
-      (Nat.pow_le_pow_right one (by decide))
-  calc
-    4 + 4 * stageOneGrid g ≤ 4 * length^40 + (4 * 3072) * length^40 := by
-      unfold stageOneGrid
-      rw [← Nat.mul_assoc]
-      exact Nat.add_le_add (by omega) (Nat.mul_le_mul_left _ cube)
-    _ = (4 + 4 * 3072) * length^40 := by ring
-    _ ≤ _ := Nat.mul_le_mul_right _ (by decide)
 
 private theorem rePayoff_bound {a : PayoffMatrix} {n i j : Nat} (shape : ReBimatrix.MatrixShape n a)
     (hi : i < n) (hj : j < n) : |(a.entry i j).toRat| ≤ 8 := by
@@ -80,7 +63,6 @@ theorem recoverStageOneBounded_checked {rows columns : List Unit} {a b : PayoffM
     simp [g, Game.valid, Edge.valid, Game.actionCount, rowPos, positive, validA, validB]
   have back := recoverStageOne_checked size positive validA validB shapeA shapeB half halfDen
     (halfEq.symm ▸ le_rfl) p accepted
-  have mixed := ((checkSupportedProfile_iff half g recovered valid halfDen).mp back).1
   have roundingError : half.toRat + 2 * (8 * (n : Rat)^2 / grid) ≤ δ.toRat := by
     rw [halfEq, gridEq]
     have h : 1 / (192 * (n : Rat)) + 2 * (8 * (n : Rat)^2 / ((3072 * n^3 : Nat) : Rat)) =
@@ -90,16 +72,10 @@ theorem recoverStageOneBounded_checked {rows columns : List Unit} {a b : PayoffM
       ring
     rw [h]
     exact δLower
-  have c := roundProfile_checked size grid gridPos (by norm_num : (0 : Rat) ≤ 8)
+  exact SparseWinLoseBimatrixWSNE.roundProfile_check size grid gridPos (by norm_num : (0 : Rat) ≤ 8)
     (fun _ hi _ hj => rePayoff_bound shapeA (size ▸ hi) hj)
-    (fun _ hi _ hj => rePayoff_bound shapeB hi (size ▸ hj))
-    valid half δ halfDen δDen roundingError recovered back
-  have bound := roundProfile_size_le g grid gridPos (stageOneGrid_fits g) recovered mixed
-  have fits : probabilityProfileSize (roundProfile grid recovered) ≤ BimatrixNash.witnessLimit g := by
-    rw [BimatrixNash.witnessLimit_eq]
-    exact bound.trans (Nat.mul_le_mul_right _
-      (by decide : profileCutoffCoefficient + 8 ≤ 2 * profileCutoffCoefficient))
-  exact Bool.and_eq_true_iff.mpr ⟨decide_eq_true (fits.trans
-    (SparseWinLoseBimatrixWSNE.nashWitnessLimit_le g)), c⟩
+    (fun _ hi _ hj => rePayoff_bound shapeB hi (size ▸ hj)) valid
+    (SparseWinLoseBimatrixWSNE.grid_fits g 3072 3 (by decide) (by decide))
+    half δ halfDen δDen roundingError recovered back
 
 end TFNP.TypeOneColumnSimulation
