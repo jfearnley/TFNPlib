@@ -1,4 +1,4 @@
-import TFNP.Problems.EndOfLine
+import TFNP.Problems.SinkOfLine
 import TFNP.Problems.Pigeon
 
 /-!
@@ -60,12 +60,13 @@ private theorem collision_endpoint (x : EndOfLine.Instance) (u v : Bits)
     simp [hu, hv]
   · simp [hu]
 
-theorem correct_of_eval (x : EndOfLine.Instance) (target : BooleanCircuit)
+/-- The shared recovery map always produces a SinkOfLine answer. -/
+theorem sinkOfLine_correct_of_eval (x : EndOfLine.Instance) (target : BooleanCircuit)
     (onHardBranch : x.valid = true → inverseAt x x.zero = true →
       target.validSelfMap = true ∧ target.inputWidth = x.successor.inputWidth ∧
         ∀ v, v.length = x.successor.inputWidth → target.eval v = redirect x v)
     (a : Pigeon.Answer) (h : Pigeon.IsSolution target a) :
-    EndOfLine.IsSolution x (recover (x, a)) := by
+    SinkOfLine.IsSolution x (recover (x, a)) := by
   by_cases valid : x.valid = true
   · by_cases start : inverseAt x x.zero = true
     · obtain ⟨wellFormed, width, evaluate⟩ := onHardBranch valid start
@@ -89,16 +90,24 @@ theorem correct_of_eval (x : EndOfLine.Instance) (target : BooleanCircuit)
         let point := if inverseAt x u then v else u
         have len : point.length = x.successor.inputWidth := by
           simp [point, apply_ite List.length, hu, hv]
-        change EndOfLine.IsSolution x (recover (x, .collision u v))
-        unfold recover EndOfLine.IsSolution
+        change SinkOfLine.IsSolution x (recover (x, .collision u v))
+        unfold recover SinkOfLine.IsSolution
         simp only [valid, start, ↓reduceIte]
         change (x.valid && point.length == x.successor.inputWidth &&
-          (!inverseAt x point || _)) = true
+          !inverseAt x point) = true
         simp [valid, len, show inverseAt x point = false from bad]
     · have bad : x.predecessor.eval (x.successor.eval x.zero) ≠ x.zero := by
         simpa [inverseAt] using start
       have len : x.zero.length = x.successor.inputWidth := x.successor.zero_length
-      simp [recover, valid, start, EndOfLine.IsSolution, EndOfLine.check, bad, len]
-  · simp [recover, valid, EndOfLine.IsSolution, EndOfLine.check]
+      simp [recover, valid, start, SinkOfLine.IsSolution, SinkOfLine.check, bad, len]
+  · simp [recover, valid, SinkOfLine.IsSolution, SinkOfLine.check]
+
+theorem correct_of_eval (x : EndOfLine.Instance) (target : BooleanCircuit)
+    (onHardBranch : x.valid = true → inverseAt x x.zero = true →
+      target.validSelfMap = true ∧ target.inputWidth = x.successor.inputWidth ∧
+        ∀ v, v.length = x.successor.inputWidth → target.eval v = redirect x v)
+    (a : Pigeon.Answer) (h : Pigeon.IsSolution target a) :
+    EndOfLine.IsSolution x (recover (x, a)) :=
+  SinkOfLine.isSolution_endOfLine (sinkOfLine_correct_of_eval x target onHardBranch a h)
 
 end TFNP.EndOfLineToPigeon

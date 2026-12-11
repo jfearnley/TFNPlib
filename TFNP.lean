@@ -308,6 +308,7 @@ import TFNP.Results.PPADS.SinkOfLine.Completeness
 import TFNP.Results.PPA.EndOfLine.Containment
 import TFNP.Results.PPAD.Leaf.Hardness
 import TFNP.Results.PPP.EndOfLine.Containment
+import TFNP.Results.PPP.SinkOfLine.Containment
 import TFNP.Results.PPAD.Pigeon.Hardness
 import TFNP.Results.PPAD.LinearFixpoint.Completeness
 import TFNP.Results.PPAD.Brouwer.Completeness

@@ -8,7 +8,7 @@ Each map starts at the problem that defines the class. In the **hardness** tree,
 | [PPADS](PPADS.md) | SinkOfLine | Every SinkOfLine answer solves EndOfLine, giving PPAD ⊆ PPADS. |
 | [PLS](PLS.md) | LocalOpt | CircuitFlip and SinkOfDag each reduce to LocalOpt in one direction and receive a reduction in the other. |
 | [PPA](PPA.md) | Leaf | The path to fixed-tolerance Consensus Halving passes through Strong Tucker variants. The return passes through Tucker. |
-| [PPP](PPP.md) | Pigeon | EndOfLine reduces to Pigeon, giving PPAD ⊆ PPP. |
+| [PPP](PPP.md) | Pigeon | EndOfLine reduces to SinkOfLine, which reduces to Pigeon. This gives PPADS ⊆ PPP and PPAD ⊆ PPP. |
 | [UEOPL](UEOPL.md) | UniqueEndOfPotentialLine | The route to OPDC uses a padded forward line. OPDC returns through an unpadded line. |
 | [EOPL](EOPL.md) | EndOfPotentialLine | SinkOfDagOrEndOfLine reduces to the defining line problem via a ranked network. |
 | [CLS](CLS.md) | ContinuousLocalOpt | The PPAD and PLS reductions combine to reach SinkOfDagOrEndOfLine. A continuous staircase gives the return from EndOfPotentialLine. |

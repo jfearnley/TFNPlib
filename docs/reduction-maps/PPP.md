@@ -16,7 +16,12 @@ Read toward the root. Each child reduces to its parent.
 
 <pre>
 <a href="../../TFNP/Results/PPP/Pigeon/Containment.lean#L10">Pigeon</a>
-└── <a href="../../TFNP/Results/PPP/EndOfLine/Containment.lean#L8">EndOfLine</a> · <a href="../../TFNP/Reductions/EndOfLineToPigeon.lean#L32">reduction</a>
+└── <a href="../../TFNP/Results/PPP/SinkOfLine/Containment.lean#L9">SinkOfLine</a> · <a href="../../TFNP/Reductions/SinkOfLineToPigeon.lean#L21">reduction</a>
+    └── <a href="../../TFNP/Results/PPP/EndOfLine/Containment.lean#L8">EndOfLine</a> · <a href="../../TFNP/Reductions/EndOfLineToSinkOfLine.lean#L12">reduction</a>
 </pre>
 
-EndOfLine reduces to Pigeon, placing every PPAD problem in PPP by composition. [Class inclusion](../../TFNP/Results/Containments.lean#L29)
+This route gives [PPADS ⊆ PPP](../../TFNP/Results/PPP/SinkOfLine/Containment.lean#L12) and [PPAD ⊆ PPP](../../TFNP/Results/Containments.lean#L29).
+
+## Other reductions
+
+- [EndOfLine → Pigeon](../../TFNP/Reductions/EndOfLineToPigeon.lean#L32) uses the same circuit and recovery map directly.
