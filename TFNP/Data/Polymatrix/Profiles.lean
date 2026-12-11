@@ -27,7 +27,8 @@ private def weightedNumerator (common : Nat) : List Rational → Int
   | [] => 0
   | v :: vs => v.numerator * Int.ofNat (common / max 1 v.denominator) + weightedNumerator common vs
 
-private def sumRaw (vs : List Rational) : Rational :=
+/-- Sum positive-denominator rationals using a common denominator. -/
+def sumRaw (vs : List Rational) : Rational :=
   let common := denominatorProduct vs
   ⟨weightedNumerator common vs, common⟩
 
@@ -68,7 +69,7 @@ private theorem weightedNumerator_spec (common : Nat) (vs : List Rational) (comm
       Int.cast_natCast _
     rw [castFactor, mul_assoc, factor]
 
-private theorem sumRaw_spec (vs : List Rational) (positive : ∀ v ∈ vs, 0 < v.denominator) :
+theorem sumRaw_spec (vs : List Rational) (positive : ∀ v ∈ vs, 0 < v.denominator) :
     0 < (sumRaw vs).denominator ∧ (sumRaw vs).toRat = (vs.map Rational.toRat).sum := by
   have h := denominatorProduct_pos vs
   exact ⟨h, (Rational.toRat_eq_div (sumRaw vs)).trans
