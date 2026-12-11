@@ -296,6 +296,7 @@ import TFNP.Results.PPAD.EndOfPotentialLine.Containment
 import TFNP.Results.PPAD.ContinuousLocalOpt.Containment
 import TFNP.Results.PPAD.UniqueEndOfPotentialLine.Containment
 import TFNP.Results.UEOPL.OPDC.Completeness
+import TFNP.Results.UEOPL.SuperUniqueTarski.Containment
 import TFNP.Results.UEOPL.PaddedUniqueForwardEOPL.Hardness
 import TFNP.Results.UEOPL.UniqueEndOfPotentialLine.Completeness
 import TFNP.Results.UEOPL.UniqueForwardEOPL.Completeness

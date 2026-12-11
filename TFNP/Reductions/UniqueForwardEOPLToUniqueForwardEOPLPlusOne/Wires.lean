@@ -1,5 +1,5 @@
 import TFNP.Reductions.UniqueForwardEOPLToUniqueForwardEOPLPlusOne.Meter
-import TFNP.Reductions.LinearFixpointToEndOfLine.GridWireProgram
+import TFNP.Data.BitSlots
 
 /-!
 # Fixed-width slots for a metered forward line
