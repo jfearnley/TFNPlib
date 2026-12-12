@@ -3,7 +3,7 @@ import TFNP.Problems.BimatrixNash
 
 /-! # Certified instance and recovery maps for the squared-tolerance reduction -/
 
-namespace TFNP.SparseWinLoseBimatrixWSNEToSparseWinLoseBimatrix
+namespace TFNP.BimatrixWSNEToBimatrixNash
 
 open Polymatrix
 open BimatrixNash (Data)
@@ -18,4 +18,4 @@ def recoverData (input : Data × Profile) : Profile :=
 
 ptime_compile_compact [buildData, recoverData]
 
-end TFNP.SparseWinLoseBimatrixWSNEToSparseWinLoseBimatrix
+end TFNP.BimatrixWSNEToBimatrixNash

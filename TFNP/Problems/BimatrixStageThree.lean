@@ -39,6 +39,6 @@ abbrev Instance (accuracy : Nat → Rat) := {x : Data // WellFormed accuracy x}
 abbrev Answer := Profile
 
 def problem (accuracy : Nat → Rat) : Problem :=
-  SparseWinLoseBimatrixWSNE.problemFor (WellFormed accuracy)
+  BimatrixWSNE.problemFor (WellFormed accuracy)
 
 end TFNP.BimatrixStageThree

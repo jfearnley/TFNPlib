@@ -1,9 +1,9 @@
 import TFNP.Data.Polymatrix.RoundedProfileSize
-import TFNP.Problems.SparseWinLoseBimatrixWSNE.Budget
+import TFNP.Problems.BimatrixWSNE.Budget
 
 /-! # Rounding into the well-supported-equilibrium witness budget -/
 
-namespace TFNP.SparseWinLoseBimatrixWSNE
+namespace TFNP.BimatrixWSNE
 
 open Polymatrix Polymatrix.GridRounding
 
@@ -65,4 +65,4 @@ theorem roundProfile_check {rows columns : List Unit} {a b : PayoffMatrix}
   exact roundProfile_check_of_le size.le le_rfl grid gridPos limitNonnegative boundA boundB valid fits
     ε δ εDen δDen tolerance p accepted
 
-end TFNP.SparseWinLoseBimatrixWSNE
+end TFNP.BimatrixWSNE

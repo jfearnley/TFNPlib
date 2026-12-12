@@ -38,7 +38,7 @@ theorem recover_correct (x : BimatrixStageTwo.Instance stageTwoAccuracy) (p : Bi
     (accepted : (BimatrixStageThree.problem stageThreeAccuracy).IsSolution (targetInstance x) p) :
     (BimatrixStageTwo.problem stageTwoAccuracy).IsSolution x (recover (x, p)) := by
   obtain ⟨rows, columns, a, b, eq, size, _, positive, validA, validB, ha, hb⟩ := stageTwo_components x
-  have checked : SparseWinLoseBimatrixWSNE.check (targetInstance x).val p = true := accepted
+  have checked : BimatrixWSNE.check (targetInstance x).val p = true := accepted
   have profile := (Bool.and_eq_true_iff.mp checked).2
   change checkSupportedProfile (stageThreeTolerance (maxActions (stageThreeGame x.val.game)))
     (stageThreeGame x.val.game) p = true at profile
@@ -54,7 +54,7 @@ theorem recover_correct (x : BimatrixStageTwo.Instance stageTwoAccuracy) (p : Bi
     exact (sourceTolerance_value columns.length).symm.le
   have den := ((Rational.valid_iff _).mp x.property.1.2.2.1).1
   have result := recoverStageThreeBounded_checked size positive validA validB ha hb x.val.tolerance den δ p profile
-  change SparseWinLoseBimatrixWSNE.check ⟨x.val.game, x.val.tolerance⟩ (recover (x, p)) = true
+  change BimatrixWSNE.check ⟨x.val.game, x.val.tolerance⟩ (recover (x, p)) = true
   unfold recover
   rw [eq]
   exact result

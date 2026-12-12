@@ -1,4 +1,4 @@
-import TFNP.Problems.SparseWinLoseBimatrixWSNE.RoundedWitness
+import TFNP.Problems.BimatrixWSNE.RoundedWitness
 import TFNP.Reductions.DualColumnSimulation.StageThreeRecovery
 
 /-! # Rounding the recovered stage-two witness to its encoding budget -/
@@ -22,7 +22,7 @@ theorem recoverStageThreeBounded_checked {rows columns : List Unit} {a b : Payof
       checkSupportedProfile (stageThreeTolerance (maxActions target)) target p = true) :
     let g : Game := ⟨[rows, columns], [⟨0, 1, a, b⟩]⟩
     let ε := stageThreeTolerance (maxActions (stageThreeGame g))
-    SparseWinLoseBimatrixWSNE.check ⟨g, δ⟩ (recoverStageThreeBounded ε g p) = true := by
+    BimatrixWSNE.check ⟨g, δ⟩ (recoverStageThreeBounded ε g p) = true := by
   let g : Game := ⟨[rows, columns], [⟨0, 1, a, b⟩]⟩
   let ε := stageThreeTolerance (maxActions (stageThreeGame g))
   let n := columns.length
@@ -64,8 +64,8 @@ theorem recoverStageThreeBounded_checked {rows columns : List Unit} {a b : Payof
   have boundB (i : Nat) (hi : i < columns.length) (j : Nat) (hj : j < rows.length) : |(b.entry i j).toRat| ≤ 2 := by
     obtain ⟨sign, upper⟩ := entry_bounds_of_columns hb.column i hi j hj
     rwa [abs_of_nonneg sign]
-  exact SparseWinLoseBimatrixWSNE.roundProfile_check size grid gridPos (by norm_num : (0 : Rat) ≤ 2)
-    boundA boundB valid (SparseWinLoseBimatrixWSNE.grid_fits g (3072 * 17088^4) 11 (by decide) (by decide))
+  exact BimatrixWSNE.roundProfile_check size grid gridPos (by norm_num : (0 : Rat) ≤ 2)
+    boundA boundB valid (BimatrixWSNE.grid_fits g (3072 * 17088^4) 11 (by decide) (by decide))
     half δ halfDen δDen roundingError (recoverStageThree ε g p) back
 
 end TFNP.DualColumnSimulation

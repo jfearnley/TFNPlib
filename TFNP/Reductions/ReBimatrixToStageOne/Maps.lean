@@ -73,7 +73,7 @@ theorem recover_correct (x : ReBimatrix.Instance sourceAccuracy) (p : BimatrixSt
     (accepted : (BimatrixStageOne.problem stageOneAccuracy).IsSolution (targetInstance x) p) :
     (ReBimatrix.problem sourceAccuracy).IsSolution x (recover (x, p)) := by
   obtain ⟨rows, columns, a, b, eq, size, positive, validA, validB, shapeA, shapeB⟩ := sourceLayout x
-  have checked : SparseWinLoseBimatrixWSNE.check (targetInstance x).val p = true := accepted
+  have checked : BimatrixWSNE.check (targetInstance x).val p = true := accepted
   have profile := (Bool.and_eq_true_iff.mp checked).2
   change checkSupportedProfile (stageOneTolerance ((stageOneGame x.val.game).actionCount 0))
       (stageOneGame x.val.game) p = true at profile
@@ -94,7 +94,7 @@ theorem recover_correct (x : ReBimatrix.Instance sourceAccuracy) (p : BimatrixSt
   have den := ((Rational.valid_iff _).mp x.property.1.2.2.1).1
   have result := recoverStageOneBounded_checked size positive validA validB shapeA shapeB
     x.val.tolerance den δ p profile
-  change SparseWinLoseBimatrixWSNE.check ⟨x.val.game, x.val.tolerance⟩ (recover (x, p)) = true
+  change BimatrixWSNE.check ⟨x.val.game, x.val.tolerance⟩ (recover (x, p)) = true
   unfold recover
   rw [eq]
   exact result

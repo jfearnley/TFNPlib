@@ -30,7 +30,7 @@ def TypeTwoReady (x : Data) : Prop :=
       MatrixReady (x.game.actionCount 1) (x.game.actionCount 0) e.rightPayoff
 
 def readyProblem (accuracy : Nat → Rat) : Problem :=
-  SparseWinLoseBimatrixWSNE.problemFor (fun x => WellFormed accuracy x ∧ TypeTwoReady x)
+  BimatrixWSNE.problemFor (fun x => WellFormed accuracy x ∧ TypeTwoReady x)
 
 end TFNP.BimatrixStageThree
 
@@ -38,7 +38,7 @@ namespace TFNP
 
 def bimatrixStageThreeReady (accuracy : Nat → Rat) : FNPProblem :=
   ⟨BimatrixStageThree.readyProblem accuracy,
-    ⟨SparseWinLoseBimatrixWSNE.verifierFor (fun x => BimatrixStageThree.WellFormed accuracy x ∧
+    ⟨BimatrixWSNE.verifierFor (fun x => BimatrixStageThree.WellFormed accuracy x ∧
       BimatrixStageThree.TypeTwoReady x)⟩⟩
 
 end TFNP

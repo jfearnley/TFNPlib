@@ -1,5 +1,5 @@
 import TFNP.Reductions.RePolymatrixToReBimatrix.RecoveredProfile
-import TFNP.Problems.SparseWinLoseBimatrixWSNE
+import TFNP.Problems.BimatrixWSNE
 
 /-!
 # Encoded size of recovered polymatrix profiles
@@ -192,19 +192,19 @@ private theorem profile_coordinate_size (p : Profile) (i a : Nat) :
       exact (inside.trans total).trans (Nat.le_add_right _ _)
 
 private theorem targetWitnessLimit_le (x : RePolymatrix.Instance) :
-    SparseWinLoseBimatrixWSNE.witnessLimit (buildGame x.val) ≤
+    BimatrixWSNE.witnessLimit (buildGame x.val) ≤
       ((16 + 8 * profileCutoffCoefficient) * 512^45) * (x.val.game.players.length + 1)^90 := by
   let n := x.val.game.players.length + 1
   let c := 16 + 8 * profileCutoffCoefficient
   calc
-    _ ≤ c * ((buildGame x.val).encodedSize + 1)^45 := SparseWinLoseBimatrixWSNE.witnessLimit_le _
+    _ ≤ c * ((buildGame x.val).encodedSize + 1)^45 := BimatrixWSNE.witnessLimit_le _
     _ ≤ c * (512 * n^2)^45 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (buildGame_encodedSize_succ_le x) 45)
     _ = _ := by rw [Nat.mul_pow, ← pow_mul, Nat.mul_assoc]
 
 /-- Every profile admitted by the target budget fits the source budget
 after exact recovery, including probabilities at the target cutoff. -/
 theorem recoverProfile_checkBudget (x : RePolymatrix.Instance) (p : Profile)
-    (bounded : probabilityProfileSize p ≤ SparseWinLoseBimatrixWSNE.witnessLimit (buildGame x.val)) :
+    (bounded : probabilityProfileSize p ≤ BimatrixWSNE.witnessLimit (buildGame x.val)) :
     RePolymatrix.checkBudget x.val (recoverProfile (x.val, p)) = true := by
   unfold RePolymatrix.checkBudget
   simp only [List.all_eq_true, decide_eq_true_eq]
@@ -213,7 +213,7 @@ theorem recoverProfile_checkBudget (x : RePolymatrix.Instance) (p : Profile)
   obtain ⟨i, _, rfl⟩ := List.mem_map.mp member
   let player := if colorAt x.val.colors i then 1 else 0
   let pair := if colorAt x.val.colors i then (side x.val true).idxOf i else (side x.val false).idxOf i
-  let limit := SparseWinLoseBimatrixWSNE.witnessLimit (buildGame x.val)
+  let limit := BimatrixWSNE.witnessLimit (buildGame x.val)
   have a (index : Nat) : (p.prob player index).encodedLength ≤ limit + 6 :=
     (profile_coordinate_size p player index).trans (Nat.add_le_add_right bounded 6)
   have size := conditionalOne_size_le _ _ (limit + 6) (a (2 * pair)) (a (2 * pair + 1))

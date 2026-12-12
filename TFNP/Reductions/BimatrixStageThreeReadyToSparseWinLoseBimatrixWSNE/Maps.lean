@@ -1,3 +1,4 @@
+import TFNP.Problems.SparseWinLoseBimatrixWSNE
 import TFNP.Reductions.TypeTwoColumnSimulation.BoundedRecovery
 
 /-! # Typed instance and recovery maps for the sparse win–lose reduction -/
@@ -32,7 +33,7 @@ theorem recover_correct (x : Source.Instance) (p : Target.Answer)
     (accepted : Target.IsSolution (targetInstance x) p) :
     Source.IsSolution x (recover (x, p)) := by
   obtain ⟨rows, columns, a, b, eq, rowPos, colPos, va, vb, ha, hb, ra, rb⟩ := ready_components x
-  have checked : SparseWinLoseBimatrixWSNE.check (targetInstance x).val p = true := accepted
+  have checked : BimatrixWSNE.check (targetInstance x).val p = true := accepted
   have profile := (Bool.and_eq_true_iff.mp checked).2
   change checkSupportedProfile (winLoseTolerance (maxActions (winLoseGame x.val.game)))
     (winLoseGame x.val.game) p = true at profile
@@ -49,7 +50,7 @@ theorem recover_correct (x : Source.Instance) (p : Target.Answer)
       (stageThreeTolerance_value (max rows.length columns.length)).symm.le
   have den := ((Rational.valid_iff _).mp x.property.1.1.2.2.1).1
   have result := recoverWinLoseBounded_checked rowPos colPos va vb ha hb ra rb x.val.tolerance den bound p profile
-  change SparseWinLoseBimatrixWSNE.check ⟨x.val.game, x.val.tolerance⟩ (recover (x, p)) = true
+  change BimatrixWSNE.check ⟨x.val.game, x.val.tolerance⟩ (recover (x, p)) = true
   unfold recover
   rw [eq]
   exact result

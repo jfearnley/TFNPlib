@@ -1,3 +1,4 @@
+import TFNP.Problems.SparseWinLoseBimatrix
 import TFNP.Reductions.TypeTwoColumnSimulation.PassiveSparsity
 import TFNP.Reductions.DualColumnSimulation.StageThreeConstruction
 import TFNP.Reductions.BimatrixRecovery

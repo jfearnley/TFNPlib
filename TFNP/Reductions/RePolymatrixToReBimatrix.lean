@@ -27,9 +27,9 @@ def rePolymatrixToReBimatrixReduction (δ : Rational) (threshold : δ.toRat < 1 
   map_certified := targetInstance_certified δ
   recover_certified := recoveredAnswer_certified
   correct x p accepted := by
-    have checked : SparseWinLoseBimatrixWSNE.check (buildData δ x.val) p = true := accepted
+    have checked : BimatrixWSNE.check (buildData δ x.val) p = true := accepted
     obtain ⟨budget, equilibrium⟩ := Bool.and_eq_true_iff.mp checked
-    have size : probabilityProfileSize p ≤ SparseWinLoseBimatrixWSNE.witnessLimit (buildGame x.val) :=
+    have size : probabilityProfileSize p ≤ BimatrixWSNE.witnessLimit (buildGame x.val) :=
       of_decide_eq_true budget
     exact Bool.and_eq_true_iff.mpr
       ⟨recoverProfile_checkBudget x p size, recoverProfile_checkProfile δ threshold x p equilibrium⟩

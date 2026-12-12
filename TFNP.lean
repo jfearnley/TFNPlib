@@ -313,6 +313,7 @@ import TFNP.Results.PPAD.Pigeon.Hardness
 import TFNP.Results.PPAD.LinearFixpoint.Completeness
 import TFNP.Results.PPAD.Bimatrix.Completeness
 import TFNP.Results.PPAD.BimatrixNash.Containment
+import TFNP.Results.PPAD.BimatrixWSNE.Containment
 import TFNP.Results.PPAD.BimatrixStageOne.Hardness
 import TFNP.Results.PPAD.BimatrixStageTwo.Hardness
 import TFNP.Results.PPAD.BimatrixStageThree.Hardness

@@ -1,3 +1,4 @@
+import TFNP.Problems.SparseWinLoseBimatrixWSNE.Verifier
 import TFNP.Reductions.BimatrixStageThreeReadyToSparseWinLoseBimatrixWSNE
 import TFNP.Results.PPAD.BimatrixStageThreeReady.Hardness
 

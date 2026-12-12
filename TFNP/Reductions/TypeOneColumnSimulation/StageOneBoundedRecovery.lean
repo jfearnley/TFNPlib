@@ -1,4 +1,4 @@
-import TFNP.Problems.SparseWinLoseBimatrixWSNE.RoundedWitness
+import TFNP.Problems.BimatrixWSNE.RoundedWitness
 import TFNP.Reductions.TypeOneColumnSimulation.StageOneRecovery
 
 /-!
@@ -40,7 +40,7 @@ theorem recoverStageOneBounded_checked {rows columns : List Unit} {a b : PayoffM
       checkSupportedProfile (stageOneTolerance (target.actionCount 0)) target p = true) :
     let g : Game := ⟨[rows, columns], [⟨0, 1, a, b⟩]⟩
     let ε := stageOneTolerance ((stageOneGame g).actionCount 0)
-    SparseWinLoseBimatrixWSNE.check ⟨g, δ⟩ (recoverStageOneBounded ε g p) = true := by
+    BimatrixWSNE.check ⟨g, δ⟩ (recoverStageOneBounded ε g p) = true := by
   let g : Game := ⟨[rows, columns], [⟨0, 1, a, b⟩]⟩
   let ε := stageOneTolerance ((stageOneGame g).actionCount 0)
   let n := columns.length
@@ -72,10 +72,10 @@ theorem recoverStageOneBounded_checked {rows columns : List Unit} {a b : PayoffM
       ring
     rw [h]
     exact δLower
-  exact SparseWinLoseBimatrixWSNE.roundProfile_check size grid gridPos (by norm_num : (0 : Rat) ≤ 8)
+  exact BimatrixWSNE.roundProfile_check size grid gridPos (by norm_num : (0 : Rat) ≤ 8)
     (fun _ hi _ hj => rePayoff_bound shapeA (size ▸ hi) hj)
     (fun _ hi _ hj => rePayoff_bound shapeB hi (size ▸ hj)) valid
-    (SparseWinLoseBimatrixWSNE.grid_fits g 3072 3 (by decide) (by decide))
+    (BimatrixWSNE.grid_fits g 3072 3 (by decide) (by decide))
     half δ halfDen δDen roundingError recovered back
 
 end TFNP.TypeOneColumnSimulation

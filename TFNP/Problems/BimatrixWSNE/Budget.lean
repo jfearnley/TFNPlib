@@ -1,15 +1,15 @@
-import TFNP.Problems.SparseWinLoseBimatrixWSNE
+import TFNP.Problems.BimatrixWSNE
 
 /-! # Comparing the bimatrix witness budgets -/
 
-namespace TFNP.SparseWinLoseBimatrixWSNE
+namespace TFNP.BimatrixWSNE
 
 open Polymatrix
 
 /-- The budget for reallocated profiles includes the ordinary Nash budget. -/
 theorem nashWitnessLimit_le (g : Game) :
-    BimatrixNash.witnessLimit g ≤ SparseWinLoseBimatrixWSNE.witnessLimit g := by
-  unfold SparseWinLoseBimatrixWSNE.witnessLimit
+    BimatrixNash.witnessLimit g ≤ BimatrixWSNE.witnessLimit g := by
+  unfold BimatrixWSNE.witnessLimit
   let n := g.encodedSize + 1
   have positive : 0 < n := Nat.zero_lt_succ _
   let size := BimatrixNash.witnessLimit g
@@ -22,4 +22,4 @@ theorem nashWitnessLimit_le (g : Game) :
     _ ≤ n * (4 + n * (11 + 4 * (size * n))) := Nat.le_mul_of_pos_left _ positive
     _ ≤ 1 + _ := Nat.le_add_left ..
 
-end TFNP.SparseWinLoseBimatrixWSNE
+end TFNP.BimatrixWSNE

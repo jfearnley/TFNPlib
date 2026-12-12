@@ -1,4 +1,4 @@
-import TFNP.Problems.SparseWinLoseBimatrixWSNE
+import TFNP.Problems.BimatrixWSNE
 
 /-!
 # Well-supported equilibrium in restricted {0,1,2,8} bimatrix games
@@ -48,6 +48,6 @@ abbrev Instance (accuracy : Nat → Rat) := {x : Data // WellFormed accuracy x}
 abbrev Answer := Profile
 
 def problem (accuracy : Nat → Rat) : Problem :=
-  SparseWinLoseBimatrixWSNE.problemFor (WellFormed accuracy)
+  BimatrixWSNE.problemFor (WellFormed accuracy)
 
 end TFNP.ReBimatrix

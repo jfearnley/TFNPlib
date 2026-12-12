@@ -1,5 +1,5 @@
 import TFNP.Problems.ReBimatrix
-import TFNP.Problems.SparseWinLoseBimatrixWSNE.Budget
+import TFNP.Problems.BimatrixWSNE.Budget
 import TFNP.Reductions.BimatrixNashToBimatrix
 
 /-!
@@ -28,7 +28,7 @@ private theorem correct {accuracy : Nat → Rat} (nonnegative : ∀ n, 0 ≤ acc
     (ReBimatrix.problem accuracy).IsSolution x z := by
   obtain ⟨_, mixed, supported⟩ := (Bimatrix.isSolution_iff _ _).mp accepted
   have bounded := (Bimatrix.probabilityProfileSize_le _ _ accepted).trans
-    (SparseWinLoseBimatrixWSNE.nashWitnessLimit_le x.val.game)
+    (BimatrixWSNE.nashWitnessLimit_le x.val.game)
   have den := ((Rational.valid_iff _).mp x.property.1.2.2.1).1
   have ε : 0 ≤ x.val.tolerance.toRat := by
     rw [x.property.1.2.2.2]
