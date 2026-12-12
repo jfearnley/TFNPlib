@@ -45,12 +45,22 @@ def parityBlock (o : MesaOracle) (c : BooleanCircuit) (base : Nat) : ClippedBloc
   let choose := probeMedianBlock probes.2.1 probes.2.2
   ⟨probes.1 ++ choose.gates,choose.next,choose.output⟩
 
+abbrev AssemblyState := List AffineGate × Nat × List Nat
+
+def initialAssembly : AssemblyState :=
+  ([scaleGate 0 ⟨1,4⟩ ⟨1,4⟩,scaleGate 1 ⟨1,4⟩ ⟨1,4⟩,constantGate ⟨1,2⟩],5,[])
+
+def appendSector (input : AssemblyState × ClippedBlock) : AssemblyState :=
+  (input.1.1 ++ input.2.gates,input.2.next,input.1.2.2 ++ [input.2.output])
+
+def placeSector (state : AssemblyState) (sector : MesaOracle × BooleanCircuit) : AssemblyState :=
+  appendSector (state,parityBlock sector.1 sector.2 state.2.1)
+
+def finishAssembly (state : AssemblyState) : List AffineGate :=
+  let highest := maxBlock state.2.1 (state.2.2.headD 0) (state.2.2.drop 1)
+  state.1 ++ highest.gates ++ [scaleGate highest.output ⟨-2,1⟩ ⟨3,2⟩]
+
 def assembleMesaCircuit (sectors : List (MesaOracle × BooleanCircuit)) : List AffineGate :=
-  let operands := [scaleGate 0 ⟨1,4⟩ ⟨1,4⟩,scaleGate 1 ⟨1,4⟩ ⟨1,4⟩,constantGate ⟨1,2⟩]
-  let assembled := sectors.foldl (fun state sector =>
-    let part := parityBlock sector.1 sector.2 state.2.1
-    (state.1 ++ part.gates,part.next,state.2.2 ++ [part.output])) (operands,5,[])
-  let highest := maxBlock assembled.2.1 (assembled.2.2.headD 0) (assembled.2.2.drop 1)
-  assembled.1 ++ highest.gates ++ [scaleGate highest.output ⟨-2,1⟩ ⟨3,2⟩]
+  finishAssembly (sectors.foldl placeSector initialAssembly)
 
 end TFNP.QuadraticKKT.Backpropagation
