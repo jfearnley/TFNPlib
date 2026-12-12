@@ -6,7 +6,7 @@ namespace TFNP.QuadraticKKT
 
 open RationalCircuit (read)
 
-private def linearObjective : List Rational → (Nat → Rat) → Rat
+def linearObjective : List Rational → (Nat → Rat) → Rat
   | [], _ => 0
   | c :: cs, x => c.toRat * x 0 + linearObjective cs (fun j => x (j+1))
 
