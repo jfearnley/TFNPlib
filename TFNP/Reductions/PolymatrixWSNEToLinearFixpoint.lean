@@ -21,11 +21,6 @@ namespace TFNP.PolymatrixWSNEToLinearFixpoint
 
 open Polymatrix PTime.Encoding
 
-private def build (g : PolymatrixWSNE.Instance) : LinearFixpoint.Instance := buildLinearFixpoint g.val
-
-private def recover (p : PolymatrixWSNE.Instance × LinearFixpoint.Answer) : Profile :=
-  recoverFixedPoint (p.1.val, p.2)
-
 private theorem cutoff_le (g : Game) (valid : g.valid = true) : (buildLinearFixpoint g).cutoff ≤ g.profileCutoff := by
   rw [LinearFixpoint.Instance.cutoff_eq, Game.profileCutoff_eq, profileCutoffCoefficient]
   calc
@@ -57,11 +52,6 @@ theorem recoveredProfile_checked (ε : Rational) (nonnegative : 0 ≤ ε.toRat) 
     rw [Bool.and_eq_true]
     exact ⟨budget, recoveredProfile_supported g valid ε nonnegative accepted⟩
 
-private theorem correct (ε : Rational) (nonnegative : 0 ≤ ε.toRat) (g : PolymatrixWSNE.Instance)
-    (z : LinearFixpoint.Answer) (accepted : LinearFixpoint.IsSolution (build g) z) :
-    PolymatrixWSNE.IsSolution ε g (recover (g, z)) :=
-  recoveredProfile_checked ε nonnegative g.val g.property.1 z accepted
-
 ptime_encoding rawRecoveryEncoding : Game × LinearFixpoint.Answer
 
 /-- Input adapter for fixed-point recovery on plain games. -/
@@ -72,28 +62,40 @@ def gameRecoveryInput : PairInput Game.binaryEncoding LinearFixpoint.Answer.bina
       (LinearFixpoint.Answer.binaryEncoding.encode z ++ [])) = _
     simp only [constructor, encodeNat_zero, List.append_nil, List.cons_append, List.nil_append])
 
-@[instance_reducible] private def recoveryEncoding : BinaryEncoding (PolymatrixWSNE.Instance × LinearFixpoint.Answer) where
+@[instance_reducible] private def recoveryEncoding (admissible : Game → Prop) :
+    BinaryEncoding ({g : Game // admissible g} × LinearFixpoint.Answer) where
   encode p := rawRecoveryEncoding.encode (p.1.val, p.2)
-  encode_injective x y same := by
+  encode_injective _ _ same := by
     have eq := rawRecoveryEncoding.encode_injective same
     have dataEq := congrArg (fun p : Game × LinearFixpoint.Answer => p.1) eq
     have answerEq := congrArg (fun p : Game × LinearFixpoint.Answer => p.2) eq
     exact Prod.ext (Subtype.ext dataEq) answerEq
 
-private def recoveryInput : PairInput PolymatrixWSNE.instanceEncoding LinearFixpoint.Answer.binaryEncoding :=
-  PairInput.ofCanonical recoveryEncoding (by
-    intro g z
-    change constructor 0 (Game.binaryEncoding.encode g.val ++ (LinearFixpoint.Answer.binaryEncoding.encode z ++ [])) = _
-    simp only [constructor, encodeNat_zero, List.append_nil, List.cons_append, List.nil_append]
-    rfl)
+private def recoveryInput (admissible : Game → Prop) :
+    PairInput (PolymatrixWSNE.instanceEncodingFor admissible) LinearFixpoint.Answer.binaryEncoding where
+  encoding := recoveryEncoding admissible
+  assemble := gameRecoveryInput.assemble
+  certified := gameRecoveryInput.certified
+  agrees g z := gameRecoveryInput.agrees g.val z
+
+/-- Restrict the projected-update reduction to any family of valid games. -/
+def reductionFor (admissible : Game → Prop) (valid : ∀ g, admissible g → g.valid = true)
+    (ε : Rational) (nonnegative : 0 ≤ ε.toRat) :
+    Reduction (PolymatrixWSNE.problemFor admissible ε) LinearFixpoint.problem :=
+  let build (g : {g : Game // admissible g}) := buildLinearFixpoint g.val
+  let recover (p : {g : Game // admissible g} × LinearFixpoint.Answer) :=
+    recoverFixedPoint (p.1.val, p.2)
+  Reduction.ofCompiled build recover
+    ⟨retypeCertificate buildLinearFixpoint_tm_certificate Subtype.val build (fun _ => rfl) (fun _ => rfl)⟩
+    (recoveryInput admissible)
+    ⟨retypeCertificate recoverFixedPoint_tm_certificate (fun p => (p.1.val, p.2)) recover
+      (fun _ => rfl) (fun _ => rfl)⟩
+    (fun g z => recoveredProfile_checked ε nonnegative g.val (valid g.val g.property) z)
 
 /-- Use the same exact fixed-point problem at every nonnegative tolerance. -/
 def reduction (ε : Rational) (nonnegative : 0 ≤ ε.toRat) :
     Reduction (PolymatrixWSNE.problem ε) LinearFixpoint.problem :=
-  Reduction.ofCompiled build recover
-    ⟨retypeCertificate buildLinearFixpoint_tm_certificate Subtype.val build (fun _ => rfl) (fun _ => rfl)⟩ recoveryInput
-    ⟨retypeCertificate recoverFixedPoint_tm_certificate (fun p => (p.1.val, p.2)) recover
-      (fun _ => rfl) (fun _ => rfl)⟩ (correct ε nonnegative)
+  reductionFor PolymatrixWSNE.WellFormed (fun _ h => h.1) ε nonnegative
 
 end TFNP.PolymatrixWSNEToLinearFixpoint
 
