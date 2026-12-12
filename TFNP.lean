@@ -41,6 +41,7 @@ import TFNP.Data.Circuit.WireListFormat
 import TFNP.Data.Circuit.WireProjection
 import TFNP.Problems.ContinuousLocalOpt.AnswerSemantics
 import TFNP.Problems.LinearFixpoint.Weights
+import TFNP.Problems.QuadraticKKT.Objective
 import TFNP.Problems.Brouwer.Verifier
 import TFNP.Problems.ConsensusHalving.FixedTolerance
 import TFNP.Problems.ConsensusHalving.Semantics
@@ -319,6 +320,7 @@ import TFNP.Results.PPAD.DiscreteBrouwer2D.Completeness
 import TFNP.Results.PPAD.KuhnSperner.Completeness
 import TFNP.Results.PPAD.PathPolymatrixNash.Completeness
 import TFNP.Results.PPAD.PolymatrixWSNE.Completeness
+import TFNP.Results.PPAD.QuadraticKKT.Containment
 import TFNP.Results.PPAD.RestrictedPolymatrixWSNE.Completeness
 import TFNP.Results.PPAD.SparseWinLoseBimatrix.Completeness
 import TFNP.Results.PPAD.SparseWinLoseBimatrix.Containment

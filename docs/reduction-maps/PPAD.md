@@ -43,6 +43,7 @@ Read toward the root. Each child reduces to its parent.
 │           │               └── <a href="../../TFNP/Results/PPAD/StrongSperner/Containment.lean#L8">StrongSperner</a> · <a href="../../TFNP/Reductions/StrongSpernerToPureCircuit.lean#L306">reduction</a>
 │           ├── <a href="../../TFNP/Results/PPAD/PathPolymatrixNash/Containment.lean#L9">PathPolymatrixNash</a> · <a href="../../TFNP/Reductions/PolymatrixWSNEToLinearFixpoint.lean#L82">reduction</a> (exact Nash)
 │           │   └── <a href="../../TFNP/Results/PPAD/DiscreteBrouwer2D/Containment.lean#L8">DiscreteBrouwer2D</a> · <a href="../../TFNP/Reductions/DiscreteBrouwer2DToPathPolymatrixNash.lean#L25">reduction</a>
+│           ├── <a href="../../TFNP/Results/PPAD/QuadraticKKT/Containment.lean#L8">QuadraticKKT</a> · <a href="../../TFNP/Reductions/QuadraticKKTToLinearFixpoint.lean#L73">reduction</a> (projected gradient)
 │           └── <a href="../../TFNP/Results/PPAD/Bimatrix/Containment.lean#L9">Bimatrix</a> · <a href="../../TFNP/Reductions/BimatrixToLinearFixpoint.lean#L38">reduction</a> (exact Nash)
 │               └── <a href="../../TFNP/Results/PPAD/BimatrixNash/Containment.lean#L9">BimatrixNash</a> · <a href="../../TFNP/Reductions/BimatrixNashToBimatrix.lean#L46">reduction</a> (ε ≥ 0)
 │                   ├── <a href="../../TFNP/Results/PPAD/BimatrixWSNE/Containment.lean#L11">BimatrixWSNE</a> · <a href="../../TFNP/Reductions/BimatrixWSNEToBimatrixNash.lean#L95">reduction</a> (payoffs in [0,1], Nash tolerance ε²/8, ε > 0)
