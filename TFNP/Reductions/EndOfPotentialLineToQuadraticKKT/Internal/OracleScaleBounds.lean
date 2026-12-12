@@ -76,9 +76,44 @@ theorem mesaScale_precision_ge (o : MesaOracle) :
       Nat.mul_le_mul_left _ (Nat.mul_le_mul n n)
     _ = _ := by ring
 
+theorem mesaAddressWidth_length (x : EndOfPotentialLine.Instance) :
+    (mesaAddressWidth x).length = 7*(x.line.successor.inputWidth+x.potential.outputWidth)+90 := by
+  simp only [mesaAddressWidth,List.length_append,List.length_map,List.length_replicate,
+    BooleanCircuit.inputWidth,BooleanCircuit.outputWidth]
+  omega
+
+theorem mesaAddressWidth_large (x : EndOfPotentialLine.Instance) :
+    1024*smoothingHeightDen (staircaseBinarySide x) < 2^(mesaAddressWidth x).length := by
+  let b := x.line.successor.inputWidth+x.potential.outputWidth
+  let n := (2 : Nat)^b
+  let side := staircaseBinarySide x
+  have nPos : 0 < n := Nat.two_pow_pos b
+  have sideEq : side = 64*n+16 := by
+    rw [show side = staircaseSide x from staircaseBinarySide_eq x]
+    simp only [staircaseSide,staircaseAddressLimit,meteredStride,PlanarPath.vertexCount_eq,n,b,Nat.pow_add]
+    ring
+  have plus : side+1 ≤ 128*n := by omega
+  have cap : 4*side+2 ≤ 512*n := by omega
+  have radius : smoothingRadiusDen side ≤ 65536*n := by unfold smoothingRadiusDen; omega
+  have fourth : (side+1)^4 ≤ (128*n)^4 := Nat.pow_le_pow_left plus _
+  have squared : (smoothingRadiusDen side)^2 ≤ (65536*n)^2 := Nat.pow_le_pow_left radius _
+  have normalize : smoothingHeightDen side =
+      1024*(side+1)^4*(4*side+2)*(smoothingRadiusDen side)^2 := by unfold smoothingHeightDen; ring
+  calc
+    1024*smoothingHeightDen side ≤ 1024*(1024*(128*n)^4*(512*n)*(65536*n)^2) := by
+      rw [normalize]
+      exact Nat.mul_le_mul_left _ (Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul_left _ fourth) cap) squared)
+    _ = 2^89*n^7 := by ring
+    _ = 2^(7*b+89) := by
+      dsimp only [n]
+      rw [← Nat.pow_mul,← Nat.pow_add,show 89+b*7 = 7*b+89 by omega]
+    _ < 2^(mesaAddressWidth x).length := by
+      rw [mesaAddressWidth_length]
+      exact Nat.pow_lt_pow_right (by decide) (by change 7*b+89 < 7*b+90; omega)
+
 theorem mesaScale_intervals_ge (o : MesaOracle) (width : o.addressWidth = mesaAddressWidth o.source) :
     1024*o.scale.heightDen ≤ o.scale.intervals := by
-  have h := magnitudeWidth_spec (1024*smoothingHeightDen (staircaseBinarySide o.source))
+  have h := mesaAddressWidth_large o.source
   change 1024*o.scale.heightDen < 2^(mesaAddressWidth o.source).length at h
   rw [mesaScale_intervals,width]
   omega

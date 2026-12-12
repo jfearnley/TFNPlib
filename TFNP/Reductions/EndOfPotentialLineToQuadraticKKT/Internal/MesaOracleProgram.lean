@@ -43,8 +43,12 @@ def smoothingHeightDen (side : Nat) : Nat :=
   let square := (side+1)*(side+1)
   1024*square*square*(4*side+2)*r*r
 
+/-- A linear-length clock with enough bits for the normalized mesh. -/
 def mesaAddressWidth (source : EndOfPotentialLine.Instance) : List Unit :=
-  LinearSystem.magnitudeWidth (1024*smoothingHeightDen (staircaseBinarySide source))
+  let axes := source.line.successor.inputs ++ source.potential.outputs.map (fun _ => ())
+  let twice := axes ++ axes
+  let four := twice ++ twice
+  four ++ twice ++ axes ++ List.replicate 90 ()
 
 def MesaOracle.scale (o : MesaOracle) : MesaScale :=
   let side := staircaseBinarySide o.source
