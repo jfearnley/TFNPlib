@@ -27,7 +27,7 @@ private theorem tensorSlope_change (r x y u v : Rat) (positive : 0 < r) (vSmall 
   rw [eq] at left
   nlinarith only [left,right,abs_nonneg u,mul_nonneg (by positivity : 0 ≤ 1/(2*r^2)) (abs_nonneg v)]
 
-private theorem sum_abs_le_of_term {α : Type} (sites : Finset α) (term : α → Rat) (cap : Rat)
+theorem sum_abs_le_of_term {α : Type} (sites : Finset α) (term : α → Rat) (cap : Rat)
     (bounded : ∀ p ∈ sites, |term p| ≤ cap) :
     |∑ p ∈ sites, term p| ≤ (sites.card : Rat)*cap := by
   apply (Finset.abs_sum_le_sum_abs ..).trans

@@ -62,7 +62,7 @@ private theorem Sample.side_inactive_at_boundary (s : Sample) (mesh steepness : 
   unfold Sample.plane
   nlinarith only [close,wall,sqBound,scale]
 
-private theorem distanceLE_unit {x y : Point} (xBox : InBox x) (yBox : InBox y) : distanceLE x y 1 := by
+theorem distanceLE_unit {x y : Point} (xBox : InBox x) (yBox : InBox y) : distanceLE x y 1 := by
   intro i
   exact abs_le.mpr ⟨by linarith only [(xBox i).1,(yBox i).2],by linarith only [(xBox i).2,(yBox i).1]⟩
 
