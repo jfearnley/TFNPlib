@@ -6,7 +6,7 @@ import TFNP.Reductions.SparseWinLoseBimatrixWSNEToSparseWinLoseBimatrix
 
 namespace TFNP
 
-open TypeTwoColumnSimulation (winLoseAccuracy winLoseAccuracy_pos)
+open ReBimatrixToSparseWinLoseBimatrixWSNE (winLoseAccuracy winLoseAccuracy_pos)
 open SparseWinLoseBimatrixWSNEToSparseWinLoseBimatrix (nashAccuracy)
 
 theorem sparseWinLoseBimatrix_ppadHard : PPADHard (sparseWinLoseBimatrix (nashAccuracy winLoseAccuracy)) := by

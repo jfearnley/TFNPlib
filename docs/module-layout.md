@@ -30,7 +30,7 @@ A class-defining problem additionally supplies totality when the class is declar
 
 In `TFNP/Reductions/<Source>To<Target>.lean`, name both endpoint variants in the header. Describe how the construction builds a target instance and how an arbitrary valid target answer yields a source answer. State any parameter range or validity convention used by the construction.
 
-If the route passes through a standalone search problem, use that problem's `Problems/` module as the shared specification. Put each directed step in its own `Reductions/` module, with its own instance map, answer recovery, and certificates. Avoid a shortcut module or public alias for the full chain. Compose the steps in the result that uses them. For example, `linearFixpoint_inPPAD` combines `linearFixpointToBrouwerReduction` with `brouwer_inPPAD`. [Intermediate search problems](design.md#intermediate-search-problems)
+If the route passes through a search problem that could be used independently, give it a `Problems/` module as the shared specification. Independent study in the literature is a strong signal, including when the contribution is the problem’s first use in TFNPlib. Give each edge between public problems its own reduction module and compose the public steps in the result. For example, `linearFixpoint_inPPAD` combines `linearFixpointToBrouwerReduction` with `brouwer_inPPAD`. Keep proof-specific stages under the enclosing reduction. Document their invariants and proof route in the public reduction module, and export the composed `Reduction` between its public endpoints. [Intermediate search problems](design.md#intermediate-search-problems)
 
 1. **Certified reduction.** Define the builders and the two executable maps in dependency order. Supply a certificate for each map, keeping the chosen encodings in scope. Reuse an existing certificate or compose certificates where possible. For newly certified functions, choose ordinary or compact compilation according to how callers use the map. [Certificate choices](../CONTRIBUTING.md#reuse-ptime-certificates) Give `Reduction.ofCompiled` the `PairInput` adapter from the shared framed input to the recovery function's compiled input.
 2. **Correctness.** Prove the local construction lemmas, then the implication `B.IsSolution (map x) z → A.IsSolution x (recover (x, z))` for every `x` and `z`. Cover each accepted target answer constructor, including violation witnesses where applicable.
@@ -42,7 +42,7 @@ clients an import path that avoids compiling the certificates. For example,
 executable evaluator and correctness theorems. `TFNP.Data.Circuit.RationalTrace`
 adds its PTime export.
 
-Long constructions can keep gate lemmas and builders under `TFNP/Reductions/<Source>To<Target>/`. The public file still exports the same reduction. Each supporting file documents the part of the construction it implements.
+Long constructions can keep internal stages, gate lemmas, and builders under `TFNP/Reductions/<Source>To<Target>/`. The public file still exports the same reduction. Each supporting file documents the part of the construction it implements.
 
 ## Class and result modules
 

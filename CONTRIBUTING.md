@@ -86,9 +86,9 @@ that helper again.
 
 ## Review and submit
 
-Update the affected class maps whenever you prove a new reduction or change a containment or hardness route. Link the checked reduction and the result that uses it, and record any parameter restrictions on the step. The maps include instructions for cross-class edges and alternative reductions. [Updating a map](docs/reduction-maps/README.md#updating-a-map)
+Update the affected class maps whenever you prove a new public reduction or change a containment or hardness route. Link the checked reduction and the result that uses it, and record any parameter restrictions on the step. When the reduction has proof-specific stages, link the composed edge in the map and describe the stages in the reduction module. The maps include instructions for cross-class edges and alternative reductions. [Updating a map](docs/reduction-maps/README.md#updating-a-map)
 
-Add the public result import to `TFNP.lean` and link the exact variant, proved directions, and source in the [theorem index](docs/theorem-index.md). A containment or hardness theorem is a contribution in its own right. Keep its imports independent of the opposite direction. Maintainers run `lake --wfail build TFNP` for the full catalogue at release.
+Give a problem a public catalogue entry when it could be used independently of the reduction that introduces it. Study in other papers is a strong signal, even for a problem new to TFNPlib. Add the public result import to `TFNP.lean` and link the exact variant, proved directions, and source in the [theorem index](docs/theorem-index.md). A containment or hardness theorem is a contribution in its own right. Keep its imports independent of the opposite direction. Maintainers run `lake --wfail build TFNP` for the full catalogue at release.
 
 Build each changed result or affected caller using its file target. Then check the theorem as a reader would use it. For example, this scratch file checks the type of the published PLS-completeness result and lists its axiom dependencies.
 

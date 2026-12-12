@@ -10,7 +10,7 @@ Batziou, Fearnley, Ghosh and Savani, Corollary 1 of
 
 namespace TFNP
 
-open TypeTwoColumnSimulation (winLoseAccuracy)
+open ReBimatrixToSparseWinLoseBimatrixWSNE (winLoseAccuracy)
 open SparseWinLoseBimatrixWSNEToSparseWinLoseBimatrix (nashAccuracy)
 
 theorem sparseWinLoseBimatrix_ppadComplete :

@@ -10,7 +10,7 @@ Batziou, Fearnley, Ghosh and Savani, Theorem 6 of
 
 namespace TFNP
 
-open TypeTwoColumnSimulation (winLoseAccuracy winLoseAccuracy_pos)
+open ReBimatrixToSparseWinLoseBimatrixWSNE (winLoseAccuracy winLoseAccuracy_pos)
 
 theorem sparseWinLoseBimatrixWSNE_ppadComplete :
     PPADComplete (sparseWinLoseBimatrixWSNE winLoseAccuracy) :=
