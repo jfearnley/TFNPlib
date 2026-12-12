@@ -155,4 +155,24 @@ theorem meanSlope_interval (ss : List SlopeStage) (i output : Nat) (x : Nat → 
     · nlinarith only [mul_le_mul_of_nonneg_left first.2 p.1,
         mul_le_mul_of_nonneg_left second.2 (sub_nonneg.mpr p.2)]
 
+theorem meanSlope_lt (ss : List SlopeStage) (i output : Nat) (x : Nat → Rat)
+    (prob : ∀ s ∈ ss, 0 ≤ s.slopes.probability ∧ s.slopes.probability ≤ 1)
+    (upper : Rat) (bound : ∀ y, BranchSlope ss i x y → y output < upper) :
+    meanSlope ss i x output < upper := by
+  induction ss generalizing i x with
+  | nil => exact bound x (.nil i x)
+  | cons s ss ih =>
+    have p := prob s List.mem_cons_self
+    have tail (a : SlopeStage) (ha : a ∈ ss) := prob a (List.mem_cons_of_mem _ ha)
+    have first := ih (i+1) (enterSlope s.gate s.slopes.first i x) tail
+      (fun y hy => bound y (.first hy))
+    have second := ih (i+1) (enterSlope s.gate s.slopes.second i x) tail
+      (fun y hy => bound y (.second hy))
+    simp only [meanSlope, enterSlope_mean, meanSlope_blend, blend]
+    by_cases zero : s.slopes.probability = 0
+    · simpa [zero] using second
+    · have pos := lt_of_le_of_ne p.1 (Ne.symm zero)
+      linarith only [mul_lt_mul_of_pos_left first pos,
+        mul_le_mul_of_nonneg_left second.le (sub_nonneg.mpr p.2)]
+
 end TFNP.QuadraticKKT.Backpropagation
