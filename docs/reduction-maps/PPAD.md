@@ -23,6 +23,8 @@ Read from the root outward. Each parent reduces to its child.
 │                       ├── <a href="../../TFNP/Results/PPAD/BimatrixStageTwo/Hardness.lean#L9">BimatrixStageTwo</a> · <a href="../../TFNP/Reductions/BimatrixStageOneToStageTwo.lean#L21">reduction</a>
 │                       │   └── <a href="../../TFNP/Results/PPAD/BimatrixStageThree/Hardness.lean#L9">BimatrixStageThree</a> · <a href="../../TFNP/Reductions/BimatrixStageTwoToStageThree.lean#L21">reduction</a>
 │                       └── <a href="../../TFNP/Results/PPAD/BimatrixStageThreeReady/Hardness.lean#L8">BimatrixStageThreeReady</a> · <a href="../../TFNP/Reductions/BimatrixStageOneToStageThreeReady.lean#L31">reduction</a> (through BimatrixStageTwo)
+│                           └── <a href="../../TFNP/Results/PPAD/SparseWinLoseBimatrixWSNE/Hardness.lean#L10">SparseWinLoseBimatrixWSNE</a> · <a href="../../TFNP/Reductions/BimatrixStageThreeReadyToSparseWinLoseBimatrixWSNE.lean#L21">reduction</a> (two type-two passes)
+│                               └── <a href="../../TFNP/Results/PPAD/SparseWinLoseBimatrix/Hardness.lean#L12">SparseWinLoseBimatrix</a> · <a href="../../TFNP/Reductions/SparseWinLoseBimatrixWSNEToSparseWinLoseBimatrix.lean#L90">reduction</a> (Nash tolerance ε²/8)
 ├── <a href="../../TFNP/Results/PPAD/Leaf/Hardness.lean#L8">Leaf</a> · <a href="../../TFNP/Reductions/EndOfLineToLeaf.lean#L33">reduction</a>
 └── <a href="../../TFNP/Results/PPAD/Pigeon/Hardness.lean#L8">Pigeon</a> · <a href="../../TFNP/Reductions/EndOfLineToPigeon.lean#L32">reduction</a>
 </pre>

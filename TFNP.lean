@@ -321,8 +321,12 @@ import TFNP.Results.PPAD.Brouwer.Completeness
 import TFNP.Results.PPAD.KuhnSperner.Completeness
 import TFNP.Results.PPAD.PolymatrixWSNE.Completeness
 import TFNP.Results.PPAD.RestrictedPolymatrixWSNE.Completeness
+import TFNP.Results.PPAD.SparseWinLoseBimatrix.Completeness
 import TFNP.Results.PPAD.SparseWinLoseBimatrix.Containment
+import TFNP.Results.PPAD.SparseWinLoseBimatrix.Hardness
+import TFNP.Results.PPAD.SparseWinLoseBimatrixWSNE.Completeness
 import TFNP.Results.PPAD.SparseWinLoseBimatrixWSNE.Containment
+import TFNP.Results.PPAD.SparseWinLoseBimatrixWSNE.Hardness
 import TFNP.Results.PPAD.RestrictedPureCircuit.Completeness
 import TFNP.Results.PPAD.RePolymatrix.Hardness
 import TFNP.Results.PPAD.ReBimatrix.Hardness
