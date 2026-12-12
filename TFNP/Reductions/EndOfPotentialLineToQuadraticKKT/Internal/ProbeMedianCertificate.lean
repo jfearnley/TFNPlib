@@ -5,6 +5,8 @@ import TFNP.Reductions.EndOfPotentialLineToQuadraticKKT.Internal.MesaCircuitProg
 
 namespace TFNP.QuadraticKKT.Backpropagation
 
+ptime_encoding medianArgumentsEncoding : Nat × List Nat
+
 set_option maxRecDepth 10000 in
 ptime_compile probeMedianBlock as probeMedianBlock
 
