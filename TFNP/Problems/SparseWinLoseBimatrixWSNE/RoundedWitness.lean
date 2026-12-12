@@ -27,8 +27,30 @@ theorem grid_fits (g : Game) (coefficient degree : Nat)
     _ = (4 + 4 * coefficient) * length^40 := by ring
     _ ≤ _ := Nat.mul_le_mul_right _ coefficientBound
 
-/-- Round a square bimatrix profile from a stricter tolerance, checking
+/-- Round a bimatrix profile from a stricter tolerance, checking
 both the new deviation bounds and the encoded length. -/
+theorem roundProfile_check_of_le {rows columns : List Unit} {a b : PayoffMatrix}
+    {actions : Nat} (rowBound : rows.length ≤ actions) (colBound : columns.length ≤ actions) (grid : Nat) (gridPos : 0 < grid) {limit : Rat}
+    (limitNonnegative : 0 ≤ limit)
+    (boundA : ∀ i < rows.length, ∀ j < columns.length, |(a.entry i j).toRat| ≤ limit)
+    (boundB : ∀ i < columns.length, ∀ j < rows.length, |(b.entry i j).toRat| ≤ limit)
+    (valid : (⟨[rows, columns], [⟨0, 1, a, b⟩]⟩ : Game).valid = true)
+    (fits : 4 + 4 * grid ≤ (⟨[rows, columns], [⟨0, 1, a, b⟩]⟩ : Game).profileCutoff)
+    (ε δ : Rational) (εDen : 0 < ε.denominator) (δDen : 0 < δ.denominator)
+    (tolerance : ε.toRat + 2 * (limit * (actions : Rat)^2 / grid) ≤ δ.toRat)
+    (p : Profile) (accepted : checkSupportedProfile ε ⟨[rows, columns], [⟨0, 1, a, b⟩]⟩ p = true) :
+    check ⟨⟨[rows, columns], [⟨0, 1, a, b⟩]⟩, δ⟩ (roundProfile grid p) = true := by
+  let g : Game := ⟨[rows, columns], [⟨0, 1, a, b⟩]⟩
+  have mixed := ((checkSupportedProfile_iff ε g p valid εDen).mp accepted).1
+  have bounded := roundProfile_size_le g grid gridPos fits p mixed
+  have belowNash : probabilityProfileSize (roundProfile grid p) ≤ BimatrixNash.witnessLimit g := by
+    rw [BimatrixNash.witnessLimit_eq]
+    exact bounded.trans (Nat.mul_le_mul_right _
+      (by decide : profileCutoffCoefficient + 8 ≤ 2 * profileCutoffCoefficient))
+  exact Bool.and_eq_true_iff.mpr ⟨decide_eq_true (belowNash.trans (nashWitnessLimit_le g)),
+    roundProfile_checked_of_le rowBound colBound grid gridPos limitNonnegative boundA boundB valid ε δ εDen δDen
+      tolerance p accepted⟩
+
 theorem roundProfile_check {rows columns : List Unit} {a b : PayoffMatrix}
     (size : rows.length = columns.length) (grid : Nat) (gridPos : 0 < grid) {limit : Rat}
     (limitNonnegative : 0 ≤ limit)
@@ -40,15 +62,7 @@ theorem roundProfile_check {rows columns : List Unit} {a b : PayoffMatrix}
     (tolerance : ε.toRat + 2 * (limit * (columns.length : Rat)^2 / grid) ≤ δ.toRat)
     (p : Profile) (accepted : checkSupportedProfile ε ⟨[rows, columns], [⟨0, 1, a, b⟩]⟩ p = true) :
     check ⟨⟨[rows, columns], [⟨0, 1, a, b⟩]⟩, δ⟩ (roundProfile grid p) = true := by
-  let g : Game := ⟨[rows, columns], [⟨0, 1, a, b⟩]⟩
-  have mixed := ((checkSupportedProfile_iff ε g p valid εDen).mp accepted).1
-  have bounded := roundProfile_size_le g grid gridPos fits p mixed
-  have belowNash : probabilityProfileSize (roundProfile grid p) ≤ BimatrixNash.witnessLimit g := by
-    rw [BimatrixNash.witnessLimit_eq]
-    exact bounded.trans (Nat.mul_le_mul_right _
-      (by decide : profileCutoffCoefficient + 8 ≤ 2 * profileCutoffCoefficient))
-  exact Bool.and_eq_true_iff.mpr ⟨decide_eq_true (belowNash.trans (nashWitnessLimit_le g)),
-    roundProfile_checked size grid gridPos limitNonnegative boundA boundB valid ε δ εDen δDen
-      tolerance p accepted⟩
+  exact roundProfile_check_of_le size.le le_rfl grid gridPos limitNonnegative boundA boundB valid fits
+    ε δ εDen δDen tolerance p accepted
 
 end TFNP.SparseWinLoseBimatrixWSNE

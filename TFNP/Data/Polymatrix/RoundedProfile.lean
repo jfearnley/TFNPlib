@@ -96,7 +96,7 @@ private theorem expected_error (a : PayoffMatrix) (i n : Nat) {limit err : Rat}
       rw [Finset.sum_const, nsmul_eq_mul, List.toFinset_card_of_nodup List.nodup_range, List.length_range]
 
 private theorem payoff_perturbation {rows columns : List Unit} {a b : PayoffMatrix}
-    (size : rows.length = columns.length) (grid : Nat) (gridPos : 0 < grid) {limit : Rat}
+    {actions : Nat} (rowBound : rows.length ≤ actions) (colBound : columns.length ≤ actions) (grid : Nat) (gridPos : 0 < grid) {limit : Rat}
     (limitNonnegative : 0 ≤ limit)
     (boundA : ∀ i < rows.length, ∀ j < columns.length, |(a.entry i j).toRat| ≤ limit)
     (boundB : ∀ i < columns.length, ∀ j < rows.length, |(b.entry i j).toRat| ≤ limit)
@@ -105,13 +105,13 @@ private theorem payoff_perturbation {rows columns : List Unit} {a b : PayoffMatr
     let q := roundProfile grid p
     ∀ i < g.actions.length, ∀ j < g.actionCount i,
       |g.actionPayoff q.toRat i j - g.actionPayoff p.toRat i j| ≤
-        limit * (columns.length : Rat)^2 / grid := by
+        limit * (actions : Rat)^2 / grid := by
   let g : Game := ⟨[rows, columns], [⟨0, 1, a, b⟩]⟩
   let q := roundProfile grid p
   have coordinateBounds := (roundProfile_mixed g grid gridPos p mixed).2
   change ∀ i < g.actions.length, ∀ j < g.actionCount i,
     |g.actionPayoff q.toRat i j - g.actionPayoff p.toRat i j| ≤
-      limit * (columns.length : Rat)^2 / grid
+      limit * (actions : Rat)^2 / grid
   intro i hi j hj
   change i < 2 at hi
   have cases : i = 0 ∨ i = 1 := by omega
@@ -121,25 +121,29 @@ private theorem payoff_perturbation {rows columns : List Unit} {a b : PayoffMatr
     have reorder : (columns.length : Rat) * ((columns.length : Rat) / grid * limit) =
         limit * (columns.length : Rat)^2 / grid := by ring
     rw [reorder] at err
-    simpa [g, Game.actionPayoff, Edge.actionPayoff, Game.actionCount] using err
+    have bound : limit * (columns.length : Rat)^2 / grid ≤ limit * (actions : Rat)^2 / grid := by
+      gcongr
+    simpa [g, Game.actionPayoff, Edge.actionPayoff, Game.actionCount] using err.trans bound
   · have err := expected_error b j rows.length (err := (rows.length : Rat) / grid) limitNonnegative (boundB j hj)
       (fun t ht => (coordinateBounds 0 (by change 0 < 2; decide) t ht).1)
     have reorder : (rows.length : Rat) * ((rows.length : Rat) / grid * limit) =
-        limit * (columns.length : Rat)^2 / grid := by rw [size]; ring
+        limit * (rows.length : Rat)^2 / grid := by ring
     rw [reorder] at err
-    simpa [g, Game.actionPayoff, Edge.actionPayoff, Game.actionCount] using err
+    have bound : limit * (rows.length : Rat)^2 / grid ≤ limit * (actions : Rat)^2 / grid := by
+      gcongr
+    simpa [g, Game.actionPayoff, Edge.actionPayoff, Game.actionCount] using err.trans bound
 
-/-- On a square bimatrix game with absolute payoffs bounded by `limit`,
+/-- On a bimatrix game with absolute payoffs bounded by `limit`,
 rounding adds at most twice the uniform payoff perturbation to the WSNE
 tolerance. -/
-theorem roundProfile_checked {rows columns : List Unit} {a b : PayoffMatrix}
-    (size : rows.length = columns.length) (grid : Nat) (gridPos : 0 < grid) {limit : Rat}
+theorem roundProfile_checked_of_le {rows columns : List Unit} {a b : PayoffMatrix}
+    {actions : Nat} (rowBound : rows.length ≤ actions) (colBound : columns.length ≤ actions) (grid : Nat) (gridPos : 0 < grid) {limit : Rat}
     (limitNonnegative : 0 ≤ limit)
     (boundA : ∀ i < rows.length, ∀ j < columns.length, |(a.entry i j).toRat| ≤ limit)
     (boundB : ∀ i < columns.length, ∀ j < rows.length, |(b.entry i j).toRat| ≤ limit)
     (valid : (⟨[rows, columns], [⟨0, 1, a, b⟩]⟩ : Game).valid = true)
     (ε δ : Rational) (εDen : 0 < ε.denominator) (δDen : 0 < δ.denominator)
-    (tolerance : ε.toRat + 2 * (limit * (columns.length : Rat)^2 / grid) ≤ δ.toRat)
+    (tolerance : ε.toRat + 2 * (limit * (actions : Rat)^2 / grid) ≤ δ.toRat)
     (p : Profile) (accepted : checkSupportedProfile ε ⟨[rows, columns], [⟨0, 1, a, b⟩]⟩ p = true) :
     checkSupportedProfile δ ⟨[rows, columns], [⟨0, 1, a, b⟩]⟩ (roundProfile grid p) = true := by
   let g : Game := ⟨[rows, columns], [⟨0, 1, a, b⟩]⟩
@@ -147,7 +151,7 @@ theorem roundProfile_checked {rows columns : List Unit} {a b : PayoffMatrix}
   obtain ⟨mixed, supported⟩ := (checkSupportedProfile_iff ε g p valid εDen).mp accepted
   obtain ⟨qMixed, coordinates⟩ := roundProfile_mixed g grid gridPos p mixed
   have oldNonnegative := checkMixedProfile_sound g p mixed
-  have perturb := payoff_perturbation size grid gridPos limitNonnegative boundA boundB p mixed
+  have perturb := payoff_perturbation rowBound colBound grid gridPos limitNonnegative boundA boundB p mixed
   apply (checkSupportedProfile_iff δ g q valid δDen).mpr
   refine ⟨qMixed, ?_⟩
   intro i hi j hj k hk played
@@ -159,6 +163,19 @@ theorem roundProfile_checked {rows columns : List Unit} {a b : PayoffMatrix}
   have lower := (abs_le.mp (perturb i hi j hj)).1
   have upper := (abs_le.mp (perturb i hi k hk)).2
   exact (show g.actionPayoff q.toRat i k - g.actionPayoff q.toRat i j ≤
-    ε.toRat + 2 * (limit * (columns.length : Rat)^2 / grid) by linarith only [current, lower, upper]).trans tolerance
+    ε.toRat + 2 * (limit * (actions : Rat)^2 / grid) by linarith only [current, lower, upper]).trans tolerance
+
+theorem roundProfile_checked {rows columns : List Unit} {a b : PayoffMatrix}
+    (size : rows.length = columns.length) (grid : Nat) (gridPos : 0 < grid) {limit : Rat}
+    (limitNonnegative : 0 ≤ limit)
+    (boundA : ∀ i < rows.length, ∀ j < columns.length, |(a.entry i j).toRat| ≤ limit)
+    (boundB : ∀ i < columns.length, ∀ j < rows.length, |(b.entry i j).toRat| ≤ limit)
+    (valid : (⟨[rows, columns], [⟨0, 1, a, b⟩]⟩ : Game).valid = true)
+    (ε δ : Rational) (εDen : 0 < ε.denominator) (δDen : 0 < δ.denominator)
+    (tolerance : ε.toRat + 2 * (limit * (columns.length : Rat)^2 / grid) ≤ δ.toRat)
+    (p : Profile) (accepted : checkSupportedProfile ε ⟨[rows, columns], [⟨0, 1, a, b⟩]⟩ p = true) :
+    checkSupportedProfile δ ⟨[rows, columns], [⟨0, 1, a, b⟩]⟩ (roundProfile grid p) = true := by
+  exact roundProfile_checked_of_le size.le le_rfl grid gridPos limitNonnegative boundA boundB valid
+    ε δ εDen δDen tolerance p accepted
 
 end TFNP.Polymatrix.GridRounding
