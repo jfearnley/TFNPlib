@@ -22,6 +22,7 @@ Read toward the root. Each child reduces to its parent.
 ├── <a href="../../TFNP/Results/PLS/SinkOfDag/Containment.lean#L8">SinkOfDag</a> · <a href="../../TFNP/Reductions/SinkOfDagToLocalOpt.lean#L35">reduction</a>
 │   └── <a href="../../TFNP/Results/PLS/SinkOfDagOrEndOfLine/Containment.lean#L8">SinkOfDagOrEndOfLine</a> · <a href="../../TFNP/Problems/EitherSolution.lean#L104">project SinkOfDag</a>
 ├── <a href="../../TFNP/Results/PLS/ContinuousLocalOpt/Containment.lean#L9">ContinuousLocalOpt</a> · <a href="../../TFNP/Reductions/ContinuousLocalOptToLocalOpt.lean#L79">reduction</a>
+├── <a href="../../TFNP/Results/PLS/QuadraticKKT/Containment.lean#L8">QuadraticKKT</a> · <a href="../../TFNP/Reductions/QuadraticKKTToLocalOpt.lean#L37">reduction</a> (coordinate moves and exact recovery)
 └── <a href="../../TFNP/Results/PLS/EndOfPotentialLine/Containment.lean#L8">EndOfPotentialLine</a> · <a href="../../TFNP/Reductions/EndOfPotentialLineToLocalOpt.lean#L34">reduction</a>
     └── <a href="../../TFNP/Results/PLS/UniqueEndOfPotentialLine/Containment.lean#L7">UniqueEndOfPotentialLine</a> · <a href="../../TFNP/Reductions/UniqueEndOfPotentialLineToEndOfPotentialLine.lean#L27">reduction</a>
 </pre>

@@ -41,6 +41,7 @@ import TFNP.Data.Circuit.WireListFormat
 import TFNP.Data.Circuit.WireProjection
 import TFNP.Problems.ContinuousLocalOpt.AnswerSemantics
 import TFNP.Problems.LinearFixpoint.Weights
+import TFNP.Problems.QuadraticKKT.Objective
 import TFNP.Problems.Brouwer.Verifier
 import TFNP.Problems.ConsensusHalving.FixedTolerance
 import TFNP.Problems.ConsensusHalving.Semantics
@@ -283,6 +284,7 @@ import TFNP.Reductions.RestrictedPolymatrixWSNEToPolymatrixWSNE
 import TFNP.Reductions.StrongSpernerToPureCircuit
 import TFNP.Results.CLS.ContinuousLocalOpt.Completeness
 import TFNP.Results.CLS.EndOfPotentialLine.Completeness
+import TFNP.Results.CLS.QuadraticKKT.Completeness
 import TFNP.Results.CLS.SinkOfDagOrEndOfLine.Completeness
 import TFNP.Results.CLS.UniqueEndOfPotentialLine.Containment
 import TFNP.Results.Collapse
@@ -319,6 +321,7 @@ import TFNP.Results.PPAD.DiscreteBrouwer2D.Completeness
 import TFNP.Results.PPAD.KuhnSperner.Completeness
 import TFNP.Results.PPAD.PathPolymatrixNash.Completeness
 import TFNP.Results.PPAD.PolymatrixWSNE.Completeness
+import TFNP.Results.PPAD.QuadraticKKT.Containment
 import TFNP.Results.PPAD.RestrictedPolymatrixWSNE.Completeness
 import TFNP.Results.PPAD.SparseWinLoseBimatrix.Completeness
 import TFNP.Results.PPAD.SparseWinLoseBimatrix.Containment
@@ -340,6 +343,7 @@ import TFNP.Results.PPA.TwoDimensionalStrongTucker.Completeness
 import TFNP.Results.PPA.TwoDimensionalTucker.Completeness
 import TFNP.Results.PPP.Pigeon.Completeness
 import TFNP.Results.PLS.LocalOpt.Completeness
+import TFNP.Results.PLS.QuadraticKKT.Containment
 import TFNP.Results.PLS.CircuitFlip.Completeness
 import TFNP.Results.PLS.SinkOfDag.Completeness
 import TFNP.Results.PLS.SinkOfDagOrEndOfLine.Containment
