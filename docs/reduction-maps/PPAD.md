@@ -21,6 +21,7 @@ Read from the root outward. Each parent reduces to its child.
 │                   ├── <a href="../../TFNP/Results/PPAD/Bimatrix/Hardness.lean#L13">Bimatrix</a> · <a href="../../TFNP/Reductions/ReBimatrixToBimatrix.lean#L46">reduction</a> (δ = 0)
 │                   └── <a href="../../TFNP/Results/PPAD/BimatrixStageOne/Hardness.lean#L9">BimatrixStageOne</a> · <a href="../../TFNP/Reductions/ReBimatrixToStageOne.lean#L21">reduction</a> (δ = 1/4)
 │                       └── <a href="../../TFNP/Results/PPAD/BimatrixStageTwo/Hardness.lean#L9">BimatrixStageTwo</a> · <a href="../../TFNP/Reductions/BimatrixStageOneToStageTwo.lean#L21">reduction</a>
+│                           └── <a href="../../TFNP/Results/PPAD/BimatrixStageThree/Hardness.lean#L9">BimatrixStageThree</a> · <a href="../../TFNP/Reductions/BimatrixStageTwoToStageThree.lean#L21">reduction</a>
 ├── <a href="../../TFNP/Results/PPAD/Leaf/Hardness.lean#L8">Leaf</a> · <a href="../../TFNP/Reductions/EndOfLineToLeaf.lean#L33">reduction</a>
 └── <a href="../../TFNP/Results/PPAD/Pigeon/Hardness.lean#L8">Pigeon</a> · <a href="../../TFNP/Reductions/EndOfLineToPigeon.lean#L32">reduction</a>
 </pre>
