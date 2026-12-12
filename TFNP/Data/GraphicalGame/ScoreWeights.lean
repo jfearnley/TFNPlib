@@ -139,15 +139,10 @@ theorem bank_weights_le (base : Nat) (players : List Player) {w : Nat → Nat}
         base + p.table.gateCount + p.table.gateCount + (i - (p.table.gateCount + p.table.gateCount)) by omega]
       exact (rest _ (by omega)).trans (by omega)
 
-theorem scoreCircuit_weights (g : Game) (valid : g.valid = true) :
-    let c := scoreCircuit g
-    c.checkWeights (evaluateWeights [] c.gates) = true := by
+theorem scoreCircuit_weighed_le (g : Game) (valid : g.valid = true) {weights : Nat → Nat}
+    (weighed : Weighed weights 0 (scoreCircuit g).gates) :
+    ∀ i < (scoreCircuit g).gates.length, weights i ≤ (scoreCircuit g).gates.length + 1 := by
   let c := scoreCircuit g
-  let weights := readWeight (evaluateWeights [] c.gates)
-  have ready : c.valid = true := scoreCircuit_valid g valid
-  have weighed : Weighed weights 0 c.gates := by
-    intro i hi
-    simpa only [Nat.zero_add] using c.evaluatedWeight ready hi
   change Weighed weights 0 (inputGates g.players.length ++ (bank g.players.length g.players).gates) at weighed
   obtain ⟨input, rest⟩ := weighed.append
   rw [Nat.zero_add, inputGates_length] at rest
@@ -162,9 +157,10 @@ theorem scoreCircuit_weights (g : Game) (valid : g.valid = true) :
   have bound := bank_weights_le g.players.length g.players
     (fun p member => (validPlayer p member).1)
     (fun p member pin present => light pin ((validPlayer p member).2 pin present)) rest
-  refine c.checkWeights_evaluated ready (fun i hi => ?_)
+  intro i hi
   have length : c.gates.length = g.players.length + (bank g.players.length g.players).gates.length := by
     simp only [c, scoreCircuit, List.length_append, inputGates_length]
+  change i < c.gates.length at hi
   have inside : weights i ≤ c.gates.length + 1 := by
     by_cases head : i < g.players.length
     · rw [light i head]
@@ -172,6 +168,19 @@ theorem scoreCircuit_weights (g : Game) (valid : g.valid = true) :
     · have tail := bound (i - g.players.length) (by omega)
       rw [show g.players.length + (i - g.players.length) = i by omega] at tail
       omega
-  exact inside.trans (Nat.le_mul_of_pos_right _ (Nat.succ_pos _))
+  exact inside
+
+theorem scoreCircuit_weights (g : Game) (valid : g.valid = true) :
+    let c := scoreCircuit g
+    c.checkWeights (evaluateWeights [] c.gates) = true := by
+  let c := scoreCircuit g
+  let weights := readWeight (evaluateWeights [] c.gates)
+  have ready : c.valid = true := scoreCircuit_valid g valid
+  have weighed : Weighed weights 0 c.gates := by
+    intro i hi
+    simpa only [Nat.zero_add] using c.evaluatedWeight ready hi
+  refine c.checkWeights_evaluated ready (fun i hi => ?_)
+  exact (scoreCircuit_weighed_le g valid weighed i hi).trans
+    (Nat.le_mul_of_pos_right _ (Nat.succ_pos _))
 
 end TFNP.GraphicalGame
