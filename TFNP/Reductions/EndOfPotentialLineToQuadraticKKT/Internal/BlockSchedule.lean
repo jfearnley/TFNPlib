@@ -88,4 +88,37 @@ theorem scheduleBlocks_uniform {α : Type} (build : α → Nat → ClippedBlock)
     have shift : base+width+a.2*width = base+(a.2+1)*width := by ring
     simp only [Function.comp_apply,shift]
 
+theorem scheduleBlocks_items {α : Type} (build : α → Nat → ClippedBlock) (items : List α) (base : Nat) :
+    (scheduleBlocks build items base).1.map ScheduledBlock.item = items := by
+  induction items generalizing base with
+  | nil => rfl
+  | cons a rest ih => simp only [scheduleBlocks,List.map_cons,ih]
+
+theorem scheduleBlocks_length {α : Type} (build : α → Nat → ClippedBlock) (items : List α) (base : Nat) :
+    (scheduleBlocks build items base).1.length = items.length := by
+  simpa only [List.length_map] using congrArg List.length (scheduleBlocks_items build items base)
+
+theorem scheduleBlocks_entry {α : Type} (build : α → Nat → ClippedBlock) (items : List α) (base : Nat)
+    (ready : ∀ a ∈ items, ∀ start, base ≤ start → BlockReady start (build a start)) :
+    let schedule := scheduleBlocks build items base
+    ∀ part ∈ schedule.1, base ≤ part.start ∧ part.block = build part.item part.start ∧ part.block.output < schedule.2 := by
+  induction items generalizing base with
+  | nil => simp only [scheduleBlocks,List.not_mem_nil,false_implies,implies_true]
+  | cons a rest ih =>
+    let b := build a base
+    let tail := scheduleBlocks build rest b.next
+    have layout : BlockReady base b := ready a List.mem_cons_self base le_rfl
+    have remaining (z : α) (mem : z ∈ rest) (start : Nat) (later : b.next ≤ start) :
+        BlockReady start (build z start) :=
+      ready z (List.mem_cons_of_mem _ mem) start (layout.start_le.trans later)
+    have next : tail.2 = b.next+(tail.1.flatMap fun s => s.block.gates).length :=
+      scheduleBlocks_next build rest b.next remaining
+    dsimp only
+    intro part present
+    change part ∈ (⟨a,base,b⟩ : ScheduledBlock α)::tail.1 at present
+    rcases List.mem_cons.mp present with rfl | member
+    · exact ⟨le_rfl,rfl,layout.output.trans_le (by change b.next ≤ tail.2; rw [next]; exact Nat.le_add_right ..)⟩
+    · obtain ⟨bound,shape,out⟩ := ih b.next remaining part member
+      exact ⟨layout.start_le.trans bound,shape,out⟩
+
 end TFNP.QuadraticKKT.Backpropagation

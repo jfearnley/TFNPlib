@@ -20,7 +20,7 @@ def addressedParity {n : Nat} (i : GridAddress n) : Parity :=
 noncomputable def sectorMaximum (values : Parity → Rat) : Rat :=
   Finset.univ.sup' Finset.univ_nonempty values
 
-private theorem sample_below_of_far (s : Sample) (mesh steepness : Rat) (x : Point)
+theorem sample_below_of_far (s : Sample) (mesh steepness : Rat) (x : Point)
     (positive : 0 < steepness) (scale : 12 ≤ steepness*mesh)
     (xRange : InBox x) (pRange : InBox s.location)
     (gradient : ∀ i, |s.gradient i| ≤ 1/100) (intercept : ∀ f, s.intercept f ≤ 3/5)
@@ -56,6 +56,29 @@ private theorem sample_at_most_two_thirds (s : Sample) (mesh steepness : Rat) (x
   change dot s.gradient (fun i => x i-s.location i)+s.intercept .center ≤ _
   linarith only [(abs_le.mp dotBound).2,intercept]
 
+theorem variantEnvelope_range {ι : Type} [Fintype ι] [Nonempty ι]
+    (n : Nat) (positive : 0 < n) (gradient : GridAddress n → Point)
+    (intercept : GridAddress n → ι → Face → Rat)
+    (steepness : Rat) (steepnessPos : 0 ≤ steepness) (x : Point) (inside : InBox x)
+    (regular : (sampleVariantGrid n gradient intercept).Regular (meshSize n)) :
+    let value := (sampleVariantGrid n gradient intercept).envelope (meshSize n) steepness x
+    1/3 ≤ value ∧ value ≤ 2/3 := by
+  let grid := sampleVariantGrid n gradient intercept
+  let mesh := meshSize n
+  have numeral : (1 : Rat) ≤ n := by exact_mod_cast positive
+  have meshSmall : mesh ≤ 1 := (div_le_iff₀ (by positivity : (0 : Rat) < n)).mpr (by simpa using numeral)
+  obtain ⟨p,close⟩ := gridPoint_exists_near positive x inside
+  obtain ⟨j⟩ := ‹Nonempty ι›
+  let a := (p,j)
+  have mem : a ∈ grid.cells := Finset.mem_univ _
+  refine ⟨((grid.samples a).value_ge_of_close mesh steepness x steepnessPos close
+    (regular.gradient a mem) (fun f => (regular.intercept a mem f).1) meshSmall).trans
+      (grid.value_le_envelope mesh steepness x a mem),?_⟩
+  apply Finset.sup'_le _ _
+  intro i member
+  exact sample_at_most_two_thirds (grid.samples i) mesh steepness x inside (regular.location i member)
+    (regular.gradient i member) (regular.intercept i member .center).2
+
 /-- The values of the parity circuits combine to the global envelope
 of the mesa variants, including across decoding transitions. -/
 theorem sectorMaximum_eq_envelope {ι : Type} [Fintype ι] [Nonempty ι]
@@ -78,21 +101,9 @@ theorem sectorMaximum_eq_envelope {ι : Type} [Fintype ι] [Nonempty ι]
   let grid := sampleVariantGrid n gradient intercept
   let mesh := meshSize n
   let target := grid.envelope mesh steepness x
-  have numeral : (1 : Rat) ≤ n := by exact_mod_cast positive
-  have meshSmall : mesh ≤ 1 := (div_le_iff₀ (by positivity : (0 : Rat) < n)).mpr (by simpa using numeral)
-  obtain ⟨p,close⟩ := gridPoint_exists_near positive x inside
-  obtain ⟨j⟩ := ‹Nonempty ι›
-  let a := (p,j)
-  have mem : a ∈ grid.cells := Finset.mem_univ _
-  have lower : 1/3 ≤ target :=
-    ((grid.samples a).value_ge_of_close mesh steepness x steepnessPos.le close
-      (regular.gradient a mem) (fun f => (regular.intercept a mem f).1) meshSmall).trans
-        (grid.value_le_envelope mesh steepness x a mem)
-  have upper : target ≤ 2/3 := by
-    apply Finset.sup'_le _ _
-    intro i member
-    exact sample_at_most_two_thirds (grid.samples i) mesh steepness x inside (regular.location i member)
-      (regular.gradient i member) (regular.intercept i member .center).2
+  have ⟨lower,upper⟩ := variantEnvelope_range n positive gradient intercept steepness steepnessPos.le x inside regular
+  change 1/3 ≤ target at lower
+  change target ≤ 2/3 at upper
   apply le_antisymm
   · apply Finset.sup'_le _ _
     intro c _

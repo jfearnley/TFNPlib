@@ -98,7 +98,7 @@ private theorem evaluateMesaBlock_ready (o : MesaOracle) (base : Nat) (operands 
     omega
   · exact Nat.lt_succ_self _
 
-private theorem probeBlock_ready (o : MesaOracle) (net : NandNetlist) (probe base : Nat) (baseLarge : 4 < base)
+theorem probeBlock_ready (o : MesaOracle) (net : NandNetlist) (probe base : Nat) (baseLarge : 4 < base)
     (width : net.inputs.length = o.axes.length) (topology : NandGate.topological net.inputs.length net.gates)
     (netOutputs : ∀ w ∈ net.outputs, w.inScope net.inputs.length net.gates.length) :
     BlockReady base (probeBlock o net probe base) := by
@@ -188,7 +188,7 @@ attribute [local irreducible] probeBlock probeMedianBlock
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 1500000 in
-private theorem parityBlock_ready (o : MesaOracle) (c : BooleanCircuit) (base : Nat) (large : 4 < base)
+theorem parityBlock_ready (o : MesaOracle) (c : BooleanCircuit) (base : Nat) (large : 4 < base)
     (valid : c.valid = true) (width : c.inputWidth = o.axes.length) (positive : 0 < c.inputWidth) :
     BlockReady base (parityBlock o c base) := by
   let net := c.assembleNandNetlist
