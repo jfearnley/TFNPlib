@@ -61,7 +61,7 @@ theorem penaltyDerivative_output (n i : Nat) (gates : List AffineGate) (x : Nat 
       rw [same] at after
       simp only [List.getElem_cons_succ, List.drop_succ_cons, penaltyDerivative, step, mul_zero,
         zero_add, after, pow_succ]
-      ring
+      ring_nf
 
 /-- Every gate output at a KKT point is its affine input clipped after
 subtracting the normalized derivative of the remaining penalties. -/
