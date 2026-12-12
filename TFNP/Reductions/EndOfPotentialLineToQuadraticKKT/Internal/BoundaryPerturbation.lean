@@ -95,7 +95,7 @@ theorem choose_perturbation (a s e : Rat) (positive : 0 < e) (small : 7*e < 1)
       change 1 < a+d
       linarith [(abs_le.mp close).1, lt_of_not_ge nearOne]
 
-private theorem clip_distance (a b : Rat) : |clip a - clip b| ≤ |a - b| := by
+theorem clip_distance (a b : Rat) : |clip a - clip b| ≤ |a - b| := by
   rcases le_total a b with h | h
   · rw [abs_of_nonpos (sub_nonpos.mpr (clip_mono h)), abs_of_nonpos (sub_nonpos.mpr h),
       neg_sub, neg_sub]
