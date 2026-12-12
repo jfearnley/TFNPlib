@@ -316,6 +316,7 @@ import TFNP.Results.PPAD.BimatrixNash.Containment
 import TFNP.Results.PPAD.BimatrixStageOne.Hardness
 import TFNP.Results.PPAD.BimatrixStageTwo.Hardness
 import TFNP.Results.PPAD.BimatrixStageThree.Hardness
+import TFNP.Results.PPAD.BimatrixStageThreeReady.Hardness
 import TFNP.Results.PPAD.Brouwer.Completeness
 import TFNP.Results.PPAD.KuhnSperner.Completeness
 import TFNP.Results.PPAD.PolymatrixWSNE.Completeness
