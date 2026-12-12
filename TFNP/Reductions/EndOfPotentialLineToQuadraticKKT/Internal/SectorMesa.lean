@@ -55,6 +55,25 @@ theorem sectorMesa_accuracy (o : MesaOracle) (base : Nat) (offset : Nat → Rat)
   have mul := mul_le_mul_of_nonneg_right cap rho
   nlinarith only [e,budget,mul,sq_nonneg (meshSize o.scale.intervals)]
 
+theorem parityBlock_output_range (o : MesaOracle) (base : Nat) (v offset : Nat → Rat) (noise : Rat)
+    (large : 4 < base) (positive : 0 < o.addressWidth.length) (small : noise ≤ 1/1024)
+    (bounded : ∀ j, |offset j| ≤ noise)
+    (steps : GateEquations v offset base (parityBlock o (mesaOracleCircuit o) base).gates) :
+    1/4-23*noise ≤ v (parityBlock o (mesaOracleCircuit o) base).output ∧
+      v (parityBlock o (mesaOracleCircuit o) base).output ≤ 3/4+23*noise := by
+  have ⟨_,_,probes,_,_⟩ := sectorProbe_steps o base v offset large positive steps
+  have range (j : Probe) : 1/4-noise ≤ sectorProbeValue o base v j ∧
+      sectorProbeValue o base v j ≤ 3/4+noise := by
+    obtain ⟨jLarge,jSteps,value⟩ := probes j
+    rw [value]
+    exact probeValue_bounds o (sectorProbe o base j).start j.val v offset noise jLarge positive
+      (by linarith only [small]) bounded jSteps
+  rw [sectorValue_as_median o base v offset noise large positive small bounded steps]
+  have b := probeMedian_bounded (sectorProbeValue o base v) (sectorMedianOffset o base offset)
+    (1/4-noise) (3/4+noise) (22*noise) range
+    (medianOffsets_abs_le offset (sectorProbeSchedule o base).2 · · noise bounded ·)
+  exact ⟨by linarith only [b.1],by linarith only [b.2]⟩
+
 theorem sectorValue_near (o : MesaOracle) (base : Nat) (v offset : Nat → Rat) (shift noise : Rat)
     (large : 4 < base) (positive : 0 < o.addressWidth.length) (nonneg : 0 ≤ noise) (small : noise ≤ 1/1024)
     (bounded : ∀ j, |offset j| ≤ noise) (shiftBound : |shift| ≤ 16*noise)
