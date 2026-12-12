@@ -167,7 +167,7 @@ theorem exists_heavy_action {α : Type} (actions : List α) (p : α → Rat) (n 
   rw [mul_comm]
   exact upper.trans (mul_le_mul_of_nonneg_right size (nonnegative _ member))
 
-private theorem exists_large_payoff {α β : Type} (own : List α) (other : List β)
+theorem exists_large_payoff {α β : Type} (own : List α) (other : List β)
     (f : α → β → Rational) (p : β → Rat) (n : Nat) (npos : 0 < n) (size : other.length ≤ n)
     (prob : ∀ j ∈ other, 0 ≤ p j) (total : (other.map p).sum = 1)
     (nonnegative : ∀ i ∈ own, ∀ j ∈ other, 0 ≤ (f i j).toRat)

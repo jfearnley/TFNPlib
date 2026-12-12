@@ -38,6 +38,31 @@ theorem pairs_info {a : PayoffMatrix} {rows columns : Nat} {p : Pair}
   obtain ⟨rfl, hl, hr, distinct, left, right⟩ := rowPair_info hi
   exact ⟨List.mem_range.mp mem, hl, hr, distinct, left, right⟩
 
+theorem pair_column_lt {a : PayoffMatrix} {rows columns : Nat} {p : Pair}
+    (hp : p ∈ pairs rows columns a) (side : Bool) : p.column side < columns := by
+  cases side
+  · exact (pairs_info hp).2.1
+  · exact (pairs_info hp).2.2.1
+
+theorem mem_untouchedColumns {selected : List Pair} {columns j : Nat} :
+    j ∈ untouchedColumns selected columns ↔ j < columns ∧ ∀ p ∈ selected, ∀ side, p.column side ≠ j := by
+  simp only [untouchedColumns, List.mem_filter, List.mem_range, Bool.not_eq_true', List.contains_eq_mem,
+    decide_eq_false_iff_not, List.mem_flatMap, not_exists, not_and]
+  apply and_congr_right
+  intro _
+  apply forall_congr'
+  intro p
+  apply forall_congr'
+  intro _
+  simp [Pair.column, Bool.forall_bool, eq_comm]
+
+theorem originalColumn_cases {selected : List Pair} {columns j : Nat} (hj : j < columns) :
+    j ∈ untouchedColumns selected columns ∨ ∃ p ∈ selected, ∃ side, p.column side = j := by
+  classical
+  by_cases rep : ∃ p ∈ selected, ∃ side, p.column side = j
+  · exact .inr rep
+  · exact .inl (mem_untouchedColumns.mpr ⟨hj, fun p hp side same => rep ⟨p, hp, side, same⟩⟩)
+
 theorem pairs_eq_of_row_eq {a : PayoffMatrix} {rows columns : Nat} {p q : Pair}
     (hp : p ∈ pairs rows columns a) (hq : q ∈ pairs rows columns a) (same : p.row = q.row) : p = q := by
   obtain ⟨i, _, ip⟩ := List.mem_filterMap.mp hp
@@ -104,9 +129,10 @@ theorem pairs_cover_row {a : PayoffMatrix} {rows columns i j k : Nat}
   refine ⟨⟨i, l, r⟩, List.mem_filterMap.mpr ⟨i, List.mem_range.mpr hi, ?_⟩, rfl⟩
   simp only [rowPair, ← show found = (List.range columns).filter (fun c => a.entry i c == two) from rfl, eq]
 
-theorem untouchedColumns_length {a : PayoffMatrix} {rows columns : Nat}
+theorem columnPartition_perm {a : PayoffMatrix} {rows columns : Nat}
     (shape : ∀ j < columns, BimatrixStageTwo.ColumnShape ((List.range rows).map fun i => a.entry i j)) :
-    2 * (pairs rows columns a).length + (untouchedColumns (pairs rows columns a) columns).length = columns := by
+    let selected := pairs rows columns a
+    ((selected.flatMap fun p => [p.left, p.right]) ++ untouchedColumns selected columns).Perm (List.range columns) := by
   let selected := pairs rows columns a
   let replaced := selected.flatMap fun p => [p.left, p.right]
   let untouched := untouchedColumns selected columns
@@ -138,17 +164,17 @@ theorem untouchedColumns_length {a : PayoffMatrix} {rows columns : Nat}
   have unNodup : untouched.Nodup := List.nodup_range.filter _
   have disjoint : List.Disjoint replaced untouched :=
     fun j hj hu => ((unMem j).mp hu).2 hj
-  have permutation : (replaced ++ untouched).Perm (List.range columns) := by
-    apply (List.perm_ext_iff_of_nodup (repNodup.append unNodup disjoint) List.nodup_range).mpr
-    intro j
-    rw [List.mem_append, unMem, List.mem_range]
-    exact ⟨fun h => h.elim (repMem j) And.left,
-      fun h => if has : j ∈ replaced then Or.inl has else Or.inr ⟨h, has⟩⟩
-  have size := permutation.length_eq
-  have repSize : replaced.length = 2 * selected.length := by
-    simp [replaced, List.length_flatMap, Nat.mul_comm]
-  rw [List.length_append, repSize, List.length_range] at size
-  exact size
+  change (replaced ++ untouched).Perm (List.range columns)
+  apply (List.perm_ext_iff_of_nodup (repNodup.append unNodup disjoint) List.nodup_range).mpr
+  intro j
+  rw [List.mem_append, unMem, List.mem_range]
+  exact ⟨fun h => h.elim (repMem j) And.left,
+    fun h => if has : j ∈ replaced then Or.inl has else Or.inr ⟨h, has⟩⟩
+
+theorem untouchedColumns_length {a : PayoffMatrix} {rows columns : Nat}
+    (shape : ∀ j < columns, BimatrixStageTwo.ColumnShape ((List.range rows).map fun i => a.entry i j)) :
+    2 * (pairs rows columns a).length + (untouchedColumns (pairs rows columns a) columns).length = columns := by
+  simpa [List.length_flatMap, Nat.mul_comm] using (columnPartition_perm shape).length_eq
 
 /-- A dual pass adds four rows and three columns per selected pair. -/
 theorem simulate_actionCount (rows columns : List Unit) (a b : PayoffMatrix)
