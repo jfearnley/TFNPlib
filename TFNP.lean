@@ -284,6 +284,7 @@ import TFNP.Reductions.RestrictedPolymatrixWSNEToPolymatrixWSNE
 import TFNP.Reductions.StrongSpernerToPureCircuit
 import TFNP.Results.CLS.ContinuousLocalOpt.Completeness
 import TFNP.Results.CLS.EndOfPotentialLine.Completeness
+import TFNP.Results.CLS.QuadraticKKT.Containment
 import TFNP.Results.CLS.SinkOfDagOrEndOfLine.Completeness
 import TFNP.Results.CLS.UniqueEndOfPotentialLine.Containment
 import TFNP.Results.Collapse
@@ -342,6 +343,7 @@ import TFNP.Results.PPA.TwoDimensionalStrongTucker.Completeness
 import TFNP.Results.PPA.TwoDimensionalTucker.Completeness
 import TFNP.Results.PPP.Pigeon.Completeness
 import TFNP.Results.PLS.LocalOpt.Completeness
+import TFNP.Results.PLS.QuadraticKKT.Containment
 import TFNP.Results.PLS.CircuitFlip.Completeness
 import TFNP.Results.PLS.SinkOfDag.Completeness
 import TFNP.Results.PLS.SinkOfDagOrEndOfLine.Containment

@@ -18,6 +18,7 @@ Read toward the root. Each child reduces to its parent.
 
 <pre>
 <a href="../../TFNP/Results/CLS/ContinuousLocalOpt/Containment.lean#L7">ContinuousLocalOpt</a>
+├── <a href="../../TFNP/Results/CLS/QuadraticKKT/Containment.lean#L9">QuadraticKKT</a> · <a href="../../TFNP/Results/Collapse.lean#L26">via PPAD ∩ PLS</a>
 └── <a href="../../TFNP/Results/CLS/EndOfPotentialLine/Containment.lean#L9">EndOfPotentialLine</a> · <a href="../../TFNP/Reductions/EndOfPotentialLineToContinuousLocalOpt.lean#L66">reduction</a>
     ├── <a href="../../TFNP/Results/CLS/SinkOfDagOrEndOfLine/Containment.lean#L8">SinkOfDagOrEndOfLine</a> · <a href="../../TFNP/Reductions/SinkOfDagOrEndOfLineToEndOfPotentialLine.lean#L84">reduction</a>
     └── <a href="../../TFNP/Results/CLS/UniqueEndOfPotentialLine/Containment.lean#L8">UniqueEndOfPotentialLine</a> · <a href="../../TFNP/Reductions/UniqueEndOfPotentialLineToEndOfPotentialLine.lean#L27">reduction</a>

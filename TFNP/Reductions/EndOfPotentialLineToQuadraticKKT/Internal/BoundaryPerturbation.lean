@@ -95,4 +95,39 @@ theorem choose_perturbation (a s e : Rat) (positive : 0 < e) (small : 7*e < 1)
       change 1 < a+d
       linarith [(abs_le.mp close).1, lt_of_not_ge nearOne]
 
+private theorem clip_distance (a b : Rat) : |clip a - clip b| ≤ |a - b| := by
+  rcases le_total a b with h | h
+  · rw [abs_of_nonpos (sub_nonpos.mpr (clip_mono h)), abs_of_nonpos (sub_nonpos.mpr h),
+      neg_sub, neg_sub]
+    exact clip_sub_le h
+  · rw [abs_of_nonneg (sub_nonneg.mpr (clip_mono h)), abs_of_nonneg (sub_nonneg.mpr h)]
+    exact clip_sub_le h
+
+theorem AffineGate.input_error (g : AffineGate) (x y : Nat → Rat) (e : Rat)
+    (left : |x g.left - y g.left| ≤ e) (right : |x g.right - y g.right| ≤ e) :
+    |g.value x 0 - g.value y 0| ≤
+      (|g.leftWeight.toRat| + |g.rightWeight.toRat|)*e := by
+  have expansion : g.value x 0 - g.value y 0 =
+      g.leftWeight.toRat * (x g.left-y g.left) +
+        g.rightWeight.toRat * (x g.right-y g.right) := by
+    unfold AffineGate.value AffineGate.linear
+    ring
+  rw [expansion, add_mul]
+  apply (abs_add_le ..).trans
+  simp only [abs_mul]
+  exact add_le_add (mul_le_mul_of_nonneg_left left (abs_nonneg _))
+    (mul_le_mul_of_nonneg_left right (abs_nonneg _))
+
+/-- An error in the incoming wires and a shift of either sign change the
+clipped output by at most the sum of their magnitudes and the secant step. -/
+theorem perturbed_output_error (a s shift d e : Rat)
+    (secant : |s| ≤ e) (size : |shift| ≤ 4*e) (incoming : |d| ≤ e) :
+    |clip (a+shift+d) - clip (a+s)| ≤ 6*e := by
+  apply (clip_distance _ _).trans
+  rw [show a+shift+d-(a+s) = shift+d + (-s) by ring]
+  have triangle := abs_add_le (shift+d) (-s)
+  rw [abs_neg] at triangle
+  have component := abs_add_le shift d
+  linarith only [triangle, component, secant, size, incoming]
+
 end TFNP.QuadraticKKT.Backpropagation
