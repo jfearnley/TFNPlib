@@ -116,18 +116,21 @@ private theorem planes_bound (s : MesaScale) (center : Int × Int × Int) (ix iy
   · exact base gx bx
   · exact addWall gy _ by' wallSlope
 
+theorem mesaPlanes_numerator_abs_le (o : MesaOracle) (i : GridAddress o.scale.intervals) (z : Int)
+    (member : z ∈ o.scale.planes (o.gridCenter (i 0).val (i 1).val) (i 0).val (i 1).val) :
+    |z| ≤ (7+12*(o.scale.intervals : Int))*(o.scale.precision : Int) := by
+  have ⟨ba,bx,by'⟩ := gridCenter_bound o i
+  exact planes_bound o.scale _ _ _ (mesaScale_precision_pos o) (Nat.le_of_lt_succ (i 0).isLt)
+    (Nat.le_of_lt_succ (i 1).isLt) ba bx by' z member
+
 theorem mesaPlanes_numerator_bound (o : MesaOracle) (i : GridAddress o.scale.intervals) :
     let s := o.scale
     let center := o.gridCenter (i 0).val (i 1).val
     ∀ z ∈ s.planes center (i 0).val (i 1).val, |z| < (o.centerOffset : Int) := by
   change ∀ z ∈ o.scale.planes (o.gridCenter (i 0).val (i 1).val) (i 0).val (i 1).val, |z| < (o.centerOffset : Int)
   intro z member
-  have ⟨ba,bx,by'⟩ := gridCenter_bound o i
   have wPos : (0 : Int) < o.scale.precision := by exact_mod_cast mesaScale_precision_pos o
-  have small : |z| ≤ (7+12*(o.scale.intervals : Int))*(o.scale.precision : Int) :=
-    planes_bound o.scale _ _ _ (mesaScale_precision_pos o) (Nat.le_of_lt_succ (i 0).isLt)
-      (Nat.le_of_lt_succ (i 1).isLt) ba bx by' z member
-  apply small.trans_lt
+  apply (mesaPlanes_numerator_abs_le o i z member).trans_lt
   rw [mesaOracle_offset]
   have countPos : 0 < (2 : Nat)^o.addressWidth.length := Nat.two_pow_pos _
   have intervals := mesaScale_intervals o
