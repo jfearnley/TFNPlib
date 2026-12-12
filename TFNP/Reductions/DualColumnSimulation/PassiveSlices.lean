@@ -18,13 +18,13 @@ namespace TFNP.DualColumnSimulation
 open Polymatrix
 open TypeOneColumnSimulation (nonzeroPayoffs SameNonzero nonzeroPayoffs_perm)
 
-private theorem flatMap_at_pair {a : PayoffMatrix} {rows columns : Nat} {p : Pair} {α : Type}
+theorem flatMap_at_pair {a : PayoffMatrix} {rows columns : Nat} {p : Pair} {α : Type}
     (hp : p ∈ pairs rows columns a) (f : Pair → List α)
-    (empty : ∀ q, q.row ≠ p.row → f q = []) :
+    (empty : ∀ q ∈ pairs rows columns a, q.row ≠ p.row → f q = []) :
     (pairs rows columns a).flatMap f = f p := by
   let selected := pairs rows columns a
   have only (q : Pair) (hq : q ∈ selected) (different : q ≠ p) : f q = [] :=
-    empty q (fun row => different (pairs_eq_of_row_eq hq hp row))
+    empty q hq (fun row => different (pairs_eq_of_row_eq hq hp row))
   have unique := pairs_nodup rows columns a
   change selected.Nodup at unique
   change p ∈ selected at hp
@@ -57,7 +57,7 @@ theorem passive_sum_row {a : PayoffMatrix} {rows columns : Nat} {p : Pair}
     nonzeroPayoffs ((rowsFor rows columns a).map (rightPayoff b (.sum p.row))) = [Rational.one, Rational.one] := by
   simp only [rowsFor, rowActions, List.map_append, nonzeroPayoffs, List.filter_append, List.map_flatMap,
     List.filter_flatMap]
-  rw [flatMap_at_pair hp _ (fun q different => by simp [rightPayoff, different, Rational.zero])]
+  rw [flatMap_at_pair hp _ (fun q _ different => by simp [rightPayoff, different, Rational.zero])]
   simp [List.map_map, Function.comp_def, rightPayoff, Rational.zero, Rational.one]
 
 theorem passive_part_row {a : PayoffMatrix} {rows columns : Nat} {p : Pair}
@@ -65,7 +65,7 @@ theorem passive_part_row {a : PayoffMatrix} {rows columns : Nat} {p : Pair}
     nonzeroPayoffs ((rowsFor rows columns a).map (rightPayoff b (.part p side))) = [Rational.one] := by
   simp only [rowsFor, rowActions, List.map_append, nonzeroPayoffs, List.filter_append, List.map_flatMap,
     List.filter_flatMap]
-  rw [flatMap_at_pair hp _ (fun q different => by simp [rightPayoff, different, Rational.zero])]
+  rw [flatMap_at_pair hp _ (fun q _ different => by simp [rightPayoff, different, Rational.zero])]
   cases side <;> simp [List.map_map, Function.comp_def, rightPayoff, Rational.zero, Rational.one]
 
 theorem passive_original_column {a : PayoffMatrix} {rows columns : Nat}
@@ -89,7 +89,7 @@ theorem passive_gadget_column {a : PayoffMatrix} {rows columns : Nat} {p : Pair}
       [Rational.one] := by
   simp only [columnsFor, columnActions, List.map_append, nonzeroPayoffs, List.filter_append, List.map_flatMap,
     List.filter_flatMap]
-  rw [flatMap_at_pair hp _ (fun q different => by simp [rightPayoff, Ne.symm different, Rational.zero])]
+  rw [flatMap_at_pair hp _ (fun q _ different => by simp [rightPayoff, Ne.symm different, Rational.zero])]
   cases side <;> cases second <;> simp [List.map_map, Function.comp_def, rightPayoff, Rational.zero, Rational.one]
 
 end TFNP.DualColumnSimulation

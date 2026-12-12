@@ -1,6 +1,5 @@
 import TFNP.Reductions.BimatrixRecovery
 import TFNP.Reductions.DualColumnSimulation.NormalizedPayoffs
-import TFNP.Reductions.DualColumnSimulation.Recovery
 
 /-! # Correctness of rational recovery for one dual pass -/
 

@@ -1,4 +1,4 @@
-import TFNP.Reductions.DualColumnSimulation.ColumnRecovery
+import TFNP.Reductions.DualColumnSimulation.Construction
 import TFNP.Reductions.TypeOneColumnSimulation.Recovery
 
 /-! # Rational recovery after a dual column simulation -/
@@ -7,6 +7,12 @@ namespace TFNP.DualColumnSimulation
 
 open Polymatrix
 open TypeOneColumnSimulation (normalizeWeights)
+
+/-- The simulated action carrying the recovered probability of an original column. -/
+def probabilityColumn (selected : List Pair) (j : Nat) : ColumnAction :=
+  match selected.find? (fun p => p.left == j || p.right == j) with
+  | none => .original j
+  | some p => .part p (p.right == j)
 
 def rawColumnWeight (threshold : Rational) (selected : List Pair) (actions : List ColumnAction)
     (weights : List Rational) (j : Nat) : Rational :=

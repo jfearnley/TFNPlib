@@ -1,4 +1,5 @@
 import TFNP.Reductions.DualColumnSimulation.MassBounds
+import TFNP.Reductions.DualColumnSimulation.Recovery
 
 /-! # Original columns and their simulated representatives -/
 
@@ -6,12 +7,6 @@ namespace TFNP.DualColumnSimulation
 
 open Polymatrix
 open BimatrixStageOne (two)
-
-/-- The simulated action carrying the recovered probability of an original column. -/
-def probabilityColumn (selected : List Pair) (j : Nat) : ColumnAction :=
-  match selected.find? (fun p => p.left == j || p.right == j) with
-  | none => .original j
-  | some p => .part p (p.right == j)
 
 def columnWeight (selected : List Pair) (ε : Rat) (y : ColumnAction → Rat) (j : Nat) : Rat :=
   match probabilityColumn selected j with

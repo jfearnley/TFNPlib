@@ -10,7 +10,7 @@ open Polymatrix
 open BimatrixStageOne (two)
 open TypeOneColumnSimulation (entry_valid table_valid)
 
-private theorem rowActions_nodup (rows columns : Nat) (a : PayoffMatrix) :
+theorem rowActions_nodup (rows columns : Nat) (a : PayoffMatrix) :
     (rowActions (pairs rows columns a) rows).Nodup := by
   unfold rowActions
   apply List.nodup_append.mpr
@@ -32,7 +32,7 @@ private theorem rowActions_nodup (rows columns : Nat) (a : PayoffMatrix) :
     obtain ⟨_, _, rfl⟩ := List.mem_map.mp hy
     simp at h
 
-private theorem columnActions_nodup (rows columns : Nat) (a : PayoffMatrix) :
+theorem columnActions_nodup (rows columns : Nat) (a : PayoffMatrix) :
     (columnActions (pairs rows columns a) (untouchedColumns (pairs rows columns a) columns)).Nodup := by
   have hu : (untouchedColumns (pairs rows columns a) columns).Nodup := List.nodup_range.filter _
   unfold columnActions
@@ -64,7 +64,7 @@ private theorem one_valid : Rational.one.valid = true := by
 private theorem two_valid : two.valid = true := by
   simp [two, Rational.valid_iff]
 
-private theorem leftPayoff_valid (a : PayoffMatrix) (r c : Nat) (valid : a.valid r c = true)
+theorem leftPayoff_valid (a : PayoffMatrix) (r c : Nat) (valid : a.valid r c = true)
     (i : RowAction) (j : ColumnAction) : (leftPayoff a i j).valid = true := by
   cases i <;> cases j <;> simp only [leftPayoff]
   all_goals first
@@ -72,7 +72,7 @@ private theorem leftPayoff_valid (a : PayoffMatrix) (r c : Nat) (valid : a.valid
     | exact zero_valid
     | (split <;> first | exact zero_valid | exact one_valid | exact two_valid)
 
-private theorem rightPayoff_valid (b : PayoffMatrix) (r c : Nat) (valid : b.valid r c = true)
+theorem rightPayoff_valid (b : PayoffMatrix) (r c : Nat) (valid : b.valid r c = true)
     (j : ColumnAction) (i : RowAction) : (rightPayoff b j i).valid = true := by
   cases j <;> cases i <;> simp only [rightPayoff]
   all_goals first
