@@ -34,14 +34,14 @@ def wellSupportedAt (ε p zero one : Rational) : Bool :=
   (Rational.one.le p || (one.subRaw zero).le ε) &&
   (p.le Rational.zero || (zero.subRaw one).le ε)
 
-def checkPlayer (kind : Equilibrium) (ε : Rational) (p : Profile)
-    (player : Player) (index : Nat) : Bool :=
-  let probability := probabilityAt p index
-  let zero := player.score p false
-  let one := player.score p true
+def checkPayoffs (kind : Equilibrium) (ε probability zero one : Rational) : Bool :=
   match kind with
   | .nash => nashAt ε probability zero one
   | .wellSupported => wellSupportedAt ε probability zero one
+
+def checkPlayer (kind : Equilibrium) (ε : Rational) (p : Profile)
+    (player : Player) (index : Nat) : Bool :=
+  checkPayoffs kind ε (probabilityAt p index) (player.score p false) (player.score p true)
 
 def answerCap (ε : Rational) (g : Game) : Nat :=
   256 * (ε.denominator + 1) * (g.players.length + 1) * (g.players.length + 1)
@@ -49,7 +49,8 @@ def answerCap (ε : Rational) (g : Game) : Nat :=
 def check (kind : Equilibrium) (ε : Rational) (g : Game) (p : Profile) : Bool :=
   mixed g p &&
   p.all (fun q => q.encodedLength ≤ answerCap ε g) &&
-  (g.players.zipIdx 0).all (fun (player, index) => checkPlayer kind ε p player index)
+  ((0 < ε.denominator) &&
+    (g.players.zipIdx 0).all (fun (player, index) => checkPlayer kind ε p player index))
 
 def WellFormed (g : Game) : Prop := g.valid = true
 
