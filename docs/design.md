@@ -171,7 +171,7 @@ TFNP/Problems/                           EndOfLine, LocalOpt, SinkOfDag, Leaf, P
 TFNP/Problems/{StrongSperner,PureCircuit,PolymatrixWSNE,LinearFixpoint}.lean
 TFNP/Problems/{RestrictedPureCircuit,RestrictedPolymatrixWSNE}.lean
 TFNP/Classes/{PPAD,PLS,CLS,UEOPL,PPA,PPP,EOPL}.lean
-TFNP/Reductions/                         one directed problem reduction per module
+TFNP/Reductions/                         public reductions and their supporting modules
 TFNP/Reductions/RestrictedPureCircuitToRestrictedPolymatrixWSNE.lean
 TFNP/Results/Containments.lean            shared class inclusions
 TFNP/Results/Collapse.lean                class equalities and their reduction criteria
@@ -187,9 +187,11 @@ Follow the contributor guide for the section order, public declarations, and imp
 
 ### Intermediate search problems
 
-When a proof factors through a search problem with its own instance and solution specification, give that problem an explicit definition and expose both reductions. For a route from `A` through `B` to `C`, put `B` in `TFNP/Problems/B.lean` with its instance and answer types, encodings, `IsSolution`, polynomial answer bound, and verifier. Give `A → B` and `B → C` their own modules with certified instance maps and answer recovery, then compose them for the end-to-end result. Reuse an existing problem when its statement fits the route. Add each new problem and its established classifications to the theorem index. For example, a route through a two-dimensional exponential-grid StrongSperner variant gives that variant its own PPAD result.
+Publish an intermediate search problem when researchers could use its statement independently of the proof that introduced it. Evidence includes independent study in the literature, a standalone complexity result the contribution formalizes, a role as a class definition, or a clear use as an endpoint for other reductions. A problem can qualify on its first use in the library. Give a public intermediate its own problem specification and verifier, expose its incident reductions, and publish the established classifications. Compose chains of public reductions in the results that use them.
 
-Avoid shortcut reduction modules and aliases that merely package a chain of existing reductions. Compose the individual steps where a result uses them. For class membership, use the outgoing reduction and the next problem's membership theorem. For hardness, use the incoming reduction and the preceding problem's hardness theorem.
+Keep intermediate stages used to carry a construction invariant under `TFNP/Reductions/<Source>To<Target>/`. Use typed intermediate problems, encodings, and certified steps where they support correctness or composition. Expose the composed reduction between the public endpoints, document the stages under that reduction, and link that single edge in the class maps. Start with an internal stage when its independent use is unclear. Promote it when the mathematical statement has a clear use of its own.
+
+The restricted bimatrix to 3-sparse win–lose reduction uses typed stages to track progressively tighter payoff restrictions. Its final type-two simulation needs a stronger column invariant established by the preceding passes. The PPAD map records the end-to-end reduction, and its module documents the internal route. [Sparse bimatrix reduction](../TFNP/Reductions/ReBimatrixToSparseWinLoseBimatrixWSNE.lean)
 
 Finding a panchromatic simplex in a succinctly described Sperner coloring is a standalone search problem. The fixed-point route factors as `LinearFixpoint → Brouwer → KuhnSperner → EndOfLine`. `Brouwer` accepts a small sup-norm residual for a clamped nonlinear arithmetic circuit, or a pair of mesh points violating the supplied Lipschitz bound. The instance specifies a binary mesh denominator and gives checked multiplication weights for exact trace evaluation. `LinearFixpoint → Brouwer` chooses the precision for exact linear recovery and uses the trace from the submitted approximate fixed point. [Brouwer statement](../TFNP/Problems/Brouwer.lean) · [Linear recovery](../TFNP/Reductions/LinearFixpointToBrouwer.lean)
 
@@ -211,4 +213,4 @@ Create a file when its theorem is proved. A first hardness contribution goes str
 
 ### Results for every problem
 
-Every public search problem gets a named classification theorem and a row in the problem-first theorem index. This includes class-defining problems, intermediate problems in reductions, and restricted variants with their own statements. Publish each established direction. When both directions are available for a TFNP problem, export all three theorems so contributors can import membership, hardness, or completeness directly. A parameterized family such as polymatrix WSNE gets theorems quantified over ε and an index entry stating their range.
+Every public search problem gets a named classification theorem and a row in the problem-first theorem index. This includes class-defining problems, published intermediate problems, and independently useful restricted variants. Publish each established direction. When both directions are available for a TFNP problem, export all three theorems so contributors can import membership, hardness, or completeness directly. A parameterized family such as polymatrix WSNE gets theorems quantified over ε and an index entry stating their range.

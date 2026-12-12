@@ -20,7 +20,8 @@ def recover (input : RestrictedPureCircuit.Instance × List TFNP.Rational) :
 
 ptime_compile recover
 
-private theorem assignment_eq (x : RestrictedPureCircuit.Instance) (profile : List TFNP.Rational)
+/-- Decoding the stored rationals agrees with decoding the semantic profile. -/
+theorem assignment_eq (x : RestrictedPureCircuit.Instance) (profile : List TFNP.Rational)
     (width : profile.length = x.circuit.nodes.length)
     (positive : ∀ i < profile.length, 0 < (probabilityAt profile i).denominator) :
     recoverAssignment profile = decodedAssignment x (fun i => (probabilityAt profile i).toRat) := by

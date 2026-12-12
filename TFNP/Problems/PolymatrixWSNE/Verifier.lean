@@ -16,10 +16,12 @@ def checkRequest (r : Request) : Bool := checkCanonical r.tolerance r.game r.pro
 
 ptime_compile_compact checkRequest
 
-private def requestFor (ε : Rational) (p : Instance × Answer) : Request := ⟨ε.normalize, p.1.val, p.2⟩
+private def requestFor {admissible : Game → Prop} (ε : Rational)
+    (p : {g : Game // admissible g} × Answer) : Request :=
+  ⟨ε.normalize, p.1.val, p.2⟩
 
-@[instance_reducible] private def requestEncoding (ε : Rational) :
-    BinaryEncoding (Instance × Answer) where
+@[instance_reducible] private def requestEncoding (admissible : Game → Prop) (ε : Rational) :
+    BinaryEncoding ({g : Game // admissible g} × Answer) where
   encode p := Request.binaryEncoding.encode (requestFor ε p)
   encode_injective x y same := by
     have eq := Request.binaryEncoding.encode_injective same
@@ -27,17 +29,19 @@ private def requestFor (ε : Rational) (p : Instance × Answer) : Request := ⟨
 
 private def prefixBits (ε : Rational) : Bits := false :: Rational.binaryEncoding.encode ε.normalize
 
-private theorem requestLayout (ε : Rational) (g : Instance) (p : Answer) :
-    (requestEncoding ε).encode (g, p) =
-      prefixBits ε ++ (instanceEncoding.encode g ++ probabilityProfileEncoding.encode p) := by
+private theorem requestLayout {admissible : Game → Prop} (ε : Rational)
+    (g : {g : Game // admissible g}) (p : Answer) :
+    (requestEncoding admissible ε).encode (g, p) =
+      prefixBits ε ++ ((instanceEncodingFor admissible).encode g ++ probabilityProfileEncoding.encode p) := by
   change constructor 0 (Rational.binaryEncoding.encode ε.normalize ++
     (Game.binaryEncoding.encode g.val ++ (probabilityProfileEncoding.encode p ++ []))) =
       (false :: Rational.binaryEncoding.encode ε.normalize) ++
         (Game.binaryEncoding.encode g.val ++ probabilityProfileEncoding.encode p)
   simp only [constructor, encodeNat_zero, List.append_nil, List.cons_append, List.nil_append]
 
-private def requestInput (ε : Rational) : PairInput instanceEncoding probabilityProfileEncoding where
-  encoding := requestEncoding ε
+private def requestInput (admissible : Game → Prop) (ε : Rational) :
+    PairInput (instanceEncodingFor admissible) probabilityProfileEncoding where
+  encoding := requestEncoding admissible ε
   assemble := (PairBits.scanner true true (prefixBits ε)).translate
   certified := ⟨(PairBits.scanner true true (prefixBits ε)).certificate⟩
   agrees g p := by
@@ -45,12 +49,14 @@ private def requestInput (ε : Rational) : PairInput instanceEncoding probabilit
     simp only [↓reduceIte, List.append_assoc]
 
 /-- The input assembler supplies the fixed tolerance in canonical form. -/
-def verifier (ε : Rational) : Verifier (problem ε) where
+def verifierFor (admissible : Game → Prop) (ε : Rational) : Verifier (problemFor admissible ε) where
   check p := check ε p.1.val p.2
-  input := requestInput ε
-  certified := ⟨retypeCertificate (c := requestEncoding ε) checkRequest_tm_certificate (requestFor ε)
-    (fun p => check ε p.1.val p.2) (fun _ => rfl) (fun _ => rfl)⟩
+  input := requestInput admissible ε
+  certified := ⟨retypeCertificate (c := requestEncoding admissible ε) checkRequest_tm_certificate
+    (requestFor ε) (fun p => check ε p.1.val p.2) (fun _ => rfl) (fun _ => rfl)⟩
   correct _ _ := Iff.rfl
+
+def verifier (ε : Rational) : Verifier (problem ε) := verifierFor WellFormed ε
 
 end TFNP.PolymatrixWSNE
 
