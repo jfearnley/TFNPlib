@@ -7,6 +7,14 @@ namespace TFNP.QuadraticKKT.Backpropagation
 
 open Mesa
 
+theorem probeInputGates_ready (input base count : Nat) (parity : Bool) (probe : Nat)
+    (earlier : input < base) (countPos : 0 < count) :
+    CircuitReady base (probeInputGates input base count parity probe) := by
+  change (input < base ∧ 0 < base ∧ 0 < 2*count ∧ 0 < 1 ∧ 0 < (32*count)*(64*count)) ∧
+    (base < base+1 ∧ 0 < base+1 ∧ 0 < 1 ∧ 0 < 1 ∧ 0 < 32*count) ∧ True
+  exact ⟨⟨earlier,by omega,by positivity,by decide,by positivity⟩,
+    ⟨by omega,by omega,by decide,by decide,by positivity⟩,trivial⟩
+
 theorem probeInputGates_error (v offset : Nat → Rat) (input base count : Nat)
     (parity : Bool) (probe : Probe) (noise : Rat)
     (countPos : 0 < count) (inputRange : 0 ≤ v input ∧ v input ≤ 1)

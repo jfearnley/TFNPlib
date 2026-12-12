@@ -69,10 +69,7 @@ theorem probeAddressGates_correct (slots : List Unit) (input base count : Nat)
     exact List.drop_left' rfl
   have inputReady : CircuitReady base (inputGates.map Prod.fst) := by
     rw [prefixShape]
-    change (input < base ∧ 0 < base ∧ 0 < 2*count ∧ 0 < 1 ∧ 0 < (32*count)*(64*count)) ∧
-      (base < base+1 ∧ 0 < base+1 ∧ 0 < 1 ∧ 0 < 1 ∧ 0 < 32*count) ∧ True
-    exact ⟨⟨earlier,by omega,by positivity,by decide,by positivity⟩,
-      ⟨by omega,by omega,by decide,by decide,by positivity⟩,trivial⟩
+    exact probeInputGates_ready input base count parity probe.val earlier countPos
   have xEq : y input = x input := runClipped_before inputGates base input x earlier
   have constraints := runClipped_values inputGates base x inputReady
   let offset := fun j => (inputGates[j-base]?.map Prod.snd).getD 0
