@@ -162,3 +162,15 @@ noncomputable def graphicalGameWSNE (ε : Rational) : FNPProblem :=
     ⟨GraphicalGame.verifierFor .wellSupported ε GraphicalGame.WellFormed (fun _ h => h)⟩⟩
 
 end TFNP
+
+namespace TFNP
+
+noncomputable def winLoseGraphicalGameNash (ε : Rational) : FNPProblem :=
+  ⟨GraphicalGame.problemFor .nash ε GraphicalGame.WinLose,
+    ⟨GraphicalGame.verifierFor .nash ε GraphicalGame.WinLose (fun _ h => h.1)⟩⟩
+
+noncomputable def winLoseGraphicalGameWSNE (ε : Rational) : FNPProblem :=
+  ⟨GraphicalGame.problemFor .wellSupported ε GraphicalGame.WinLose,
+    ⟨GraphicalGame.verifierFor .wellSupported ε GraphicalGame.WinLose (fun _ h => h.1)⟩⟩
+
+end TFNP

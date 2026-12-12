@@ -60,4 +60,9 @@ theorem wellSupported_implies_nash {ε p zero one : Rat} (nonneg : 0 ≤ ε) (un
     gain (1 - p) one zero ⟨sub_nonneg.mpr unit.2, by linarith [unit.1]⟩
       (fun h => supported.2 (by linarith))⟩
 
+theorem toleranceDenPositive {ε : Rational} (positive : 0 < ε.toRat) : 0 < ε.denominator := by
+  by_contra! zero
+  rw [Rational.toRat_eq_div, Nat.eq_zero_of_le_zero zero, Nat.cast_zero, div_zero] at positive
+  exact (lt_irrefl 0) positive
+
 end TFNP.GraphicalGame
