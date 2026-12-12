@@ -315,7 +315,9 @@ import TFNP.Results.PPAD.Bimatrix.Completeness
 import TFNP.Results.PPAD.BimatrixNash.Containment
 import TFNP.Results.PPAD.BimatrixWSNE.Containment
 import TFNP.Results.PPAD.Brouwer.Completeness
+import TFNP.Results.PPAD.DiscreteBrouwer2D.Completeness
 import TFNP.Results.PPAD.KuhnSperner.Completeness
+import TFNP.Results.PPAD.PathPolymatrixNash.Completeness
 import TFNP.Results.PPAD.PolymatrixWSNE.Completeness
 import TFNP.Results.PPAD.RestrictedPolymatrixWSNE.Completeness
 import TFNP.Results.PPAD.SparseWinLoseBimatrix.Completeness
