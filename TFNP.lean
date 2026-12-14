@@ -319,6 +319,9 @@ import TFNP.Results.PPAD.BimatrixWSNE.Containment
 import TFNP.Results.PPAD.Brouwer.Completeness
 import TFNP.Results.PPAD.DiscreteBrouwer2D.Completeness
 import TFNP.Results.PPAD.KuhnSperner.Completeness
+import TFNP.Results.PPAD.GraphicalGameNash.Completeness
+import TFNP.Results.PPAD.GraphicalGameWSNE.Completeness
+import TFNP.Problems.GraphicalGame.Thresholds
 import TFNP.Results.PPAD.PathPolymatrixNash.Completeness
 import TFNP.Results.PPAD.PolymatrixWSNE.Completeness
 import TFNP.Results.PPAD.QuadraticKKT.Containment
